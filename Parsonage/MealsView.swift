@@ -86,9 +86,10 @@ private struct MealEditor: View {
                     }.pickerStyle(.segmented)
                     if kind == "recipe" {
                         Loaded(load: { () -> [NamedRow] in try await family.get("recipes") }) { rows in
-                            Picker("Recipe", selection: $recipe) {
-                                Text("Choose recipe").tag(nil as Int?)
-                                ForEach(rows) { Text($0.name).tag(Optional($0.id)) }
+                            NavigationLink {
+                                MealRecipePicker(rows: rows, selection: $recipe)
+                            } label: {
+                                LabeledContent("Recipe", value: rows.first { $0.id == recipe }?.name ?? "Choose recipe")
                             }
                         }
                         TextField("Servings", text: $servings).keyboardType(.numberPad)
@@ -109,6 +110,39 @@ private struct MealEditor: View {
             .navigationTitle(choice.slot.rawValue.capitalized)
             .toolbar { Button("Cancel") { dismiss() } }
         }
+    }
+}
+
+private struct MealRecipePicker: View {
+    let rows: [NamedRow]
+    @Binding var selection: Int?
+    @Environment(\.dismiss) private var dismiss
+    @State private var query = ""
+
+    var body: some View {
+        let terms = query.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+        let matches = rows.filter { row in terms.allSatisfy { row.name.localizedStandardContains($0) } }
+        List(matches) { row in
+            Button {
+                selection = row.id
+                dismiss()
+            } label: {
+                HStack {
+                    Text(row.name).foregroundStyle(.primary)
+                    Spacer()
+                    if row.id == selection { Image(systemName: "checkmark") }
+                }
+                .contentShape(Rectangle())
+            }
+            .accessibilityAddTraits(row.id == selection ? .isSelected : [])
+        }
+        .overlay {
+            if rows.isEmpty { ContentUnavailableView("No recipes yet", systemImage: "book") }
+            else if matches.isEmpty { ContentUnavailableView.search(text: query) }
+        }
+        .navigationTitle("Choose recipe")
+        .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search recipes")
     }
 }
 
