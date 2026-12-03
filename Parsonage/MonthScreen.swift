@@ -1,0 +1,249 @@
+import SwiftUI
+
+struct MonthScreen: View {
+    let session: AppSession
+    let household: Household
+    @State private var month = CalendarDates.monthStart(CalendarDates.date(CalendarDates.key(.now, in: .current)) ?? .now)
+    @State private var result: FamilyWeek?
+    @State private var selectedDay: FamilyWeek.Day?
+    @State private var problem: String?
+    @State private var loading = true
+    @State private var hasLoaded = false
+
+    private var grid: [Date] { CalendarDates.monthGrid(month) }
+    private var zone: TimeZone { result.flatMap { TimeZone(identifier: $0.timezone) } ?? .current }
+    private var today: String { CalendarDates.key(.now, in: zone) }
+
+    var body: some View {
+        Group {
+            if loading {
+                ProgressView("Loading calendar")
+            } else if let problem {
+                CalendarLoadError(message: problem) { Task { await load() } }
+            } else {
+                ScrollView {
+                    VStack(spacing: 1) {
+                        weekdayHeader
+                        let byDate = Dictionary(uniqueKeysWithValues: (result?.days ?? []).map { ($0.date, $0) })
+                        ForEach(Array(stride(from: 0, to: grid.count, by: 7)), id: \.self) { index in
+                            let dates = Array(grid[index..<(index + 7)])
+                            MonthWeekRow(dates: dates, byDate: byDate, month: month, today: today) { date in
+                                selectedDay = byDate[CalendarDates.key(date)]
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 12)
+                    .frame(maxWidth: 720)
+                    .frame(maxWidth: .infinity)
+                }
+                .refreshable { await load() }
+            }
+        }
+        .navigationTitle("Calendar")
+        .navigationBarTitleDisplayMode(.inline)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .safeAreaInset(edge: .top, spacing: 0) {
+            DateNavigation(
+                title: CalendarDates.label(month, .dateTime.month(.wide).year()),
+                previousLabel: "Previous month", nextLabel: "Next month",
+                previous: { month = CalendarDates.add(-1, .month, to: month) },
+                today: { if let date = CalendarDates.date(today) { month = CalendarDates.monthStart(date) } },
+                next: { month = CalendarDates.add(1, .month, to: month) }
+            )
+        }
+        .task(id: month) { await load() }
+        .sheet(item: $selectedDay) { day in
+            NavigationStack {
+                List { DayAgenda(day: day) }
+                    .environment(\.timeZone, zone)
+                    .navigationTitle(CalendarDates.date(day.date).map {
+                        CalendarDates.label($0, .dateTime.weekday(.abbreviated).month(.abbreviated).day())
+                    } ?? day.weekday)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { selectedDay = nil }
+                        }
+                    }
+            }
+        }
+    }
+
+    private var weekdayHeader: some View {
+        HStack(spacing: 1) {
+            ForEach(Array(CalendarDates.calendar.shortStandaloneWeekdaySymbols.enumerated()), id: \.offset) { _, day in
+                Text(day)
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.vertical, 9)
+        .accessibilityHidden(true)
+    }
+
+    private func load() async {
+        let requested = month
+        let grid = CalendarDates.monthGrid(requested)
+        loading = true
+        problem = nil
+        defer { if requested == month && !Task.isCancelled { loading = false } }
+        do {
+            let loaded = try await session.loadWeek(household: household, start: grid.first.map { CalendarDates.key($0) }, days: grid.count)
+            guard requested == month && !Task.isCancelled else { return }
+            result = loaded
+            if !hasLoaded {
+                hasLoaded = true
+                if let familyDate = CalendarDates.date(today), CalendarDates.monthStart(familyDate) != requested {
+                    month = CalendarDates.monthStart(familyDate)
+                }
+            }
+        } catch {
+            guard requested == month && !Task.isCancelled else { return }
+            problem = error.localizedDescription
+        }
+    }
+}
+
+struct MonthWeekRow: View {
+    let dates: [Date]
+    let byDate: [String: FamilyWeek.Day]
+    let month: Date
+    let today: String
+    let select: (Date) -> Void
+    @ScaledMetric(relativeTo: .caption2) private var barHeight = 17.0
+    private let visibleLanes = 4
+    private let dayHeader = 26.0
+
+    var body: some View {
+        let dateKeys = dates.map { CalendarDates.key($0) }
+        let days = dateKeys.map { byDate[$0] }
+        let layout = MonthWeekLayout(days: days.map { $0?.events ?? [] }, visibleLanes: visibleLanes)
+        let spacing = 2.0
+        let rowHeight = dayHeader + Double(visibleLanes) * (barHeight + spacing) + barHeight + 4
+
+        GeometryReader { proxy in
+            let column = proxy.size.width / 7
+            HStack(spacing: 0) {
+                ForEach(dates.indices, id: \.self) { index in
+                    let date = dates[index]
+                    let day = days[index]
+                    let current = dateKeys[index] == today
+                    let inMonth = CalendarDates.calendar.isDate(date, equalTo: month, toGranularity: .month)
+                    Button { select(date) } label: {
+                        VStack(spacing: 0) {
+                            Text(String(CalendarDates.calendar.component(.day, from: date)))
+                                .font(.caption.weight(current ? .bold : .medium))
+                                .monospacedDigit()
+                                .foregroundStyle(current ? Color.parsonageGreen : (inMonth ? Color.primary : Color.secondary))
+                                .frame(maxWidth: .infinity)
+                                .frame(height: dayHeader)
+                            Spacer(minLength: 0)
+                            if layout.hidden[index] > 0 {
+                                Text("+\(layout.hidden[index]) more")
+                                    .font(.system(size: 9, weight: .semibold))
+                                    .lineLimit(1).minimumScaleFactor(0.7)
+                                    .foregroundStyle(.secondary)
+                                    .frame(height: barHeight)
+                            } else {
+                                Spacer().frame(height: barHeight)
+                            }
+                        }
+                        .padding(.bottom, 3)
+                        .frame(width: column, height: rowHeight)
+                        .background(current ? Color.parsonageGreen.opacity(0.09) : Color(uiColor: inMonth ? .secondarySystemGroupedBackground : .systemGroupedBackground))
+                        .overlay(alignment: .trailing) { Rectangle().fill(Color(uiColor: .separator).opacity(0.35)).frame(width: 0.5) }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(CalendarDates.label(date, .dateTime.weekday(.wide).month(.wide).day()))
+                    .accessibilityValue(day?.events.map(\.title).joined(separator: ", ") ?? "")
+                    .accessibilityHint("Shows the full day")
+                }
+            }
+            ForEach(layout.bars) { bar in
+                MonthEventBar(event: bar.event)
+                    .frame(width: column * Double(bar.last - bar.first + 1) - 3, height: barHeight)
+                    .offset(x: column * Double(bar.first) + 1.5,
+                            y: dayHeader + Double(bar.lane) * (barHeight + spacing))
+            }
+        }
+        .frame(height: rowHeight)
+    }
+}
+
+private struct MonthEventBar: View {
+    let event: FamilyWeek.Event
+
+    var body: some View {
+        let colors = event.displayColors
+        HStack(spacing: 3) {
+            HStack(spacing: 1) {
+                ForEach(Array(colors.prefix(3).enumerated()), id: \.offset) { _, color in
+                    Rectangle().fill(color).frame(width: 2)
+                }
+            }
+            Text(event.title)
+                .font(.system(.caption2, design: .default, weight: .semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.trailing, 2)
+        }
+        .background(colors[0].opacity(0.25))
+        .clipShape(RoundedRectangle(cornerRadius: 4))
+        .clipped()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+struct MonthWeekLayout {
+    struct Bar: Identifiable {
+        var id: String { event.id }
+        let event: FamilyWeek.Event
+        let first: Int
+        let last: Int
+        let lane: Int
+    }
+
+    let bars: [Bar]
+    let hidden: [Int]
+
+    init(days: [[FamilyWeek.Event]], visibleLanes: Int) {
+        var spans: [String: (event: FamilyWeek.Event, first: Int, last: Int)] = [:]
+        for (index, events) in days.enumerated() {
+            for event in events {
+                if let previous = spans[event.id] {
+                    spans[event.id] = (event, previous.first, index)
+                } else {
+                    spans[event.id] = (event, index, index)
+                }
+            }
+        }
+
+        let sorted = spans.values.sorted { left, right in
+            if left.first != right.first { return left.first < right.first }
+            if left.last != right.last { return left.last > right.last }
+            if left.event.allDay != right.event.allDay { return left.event.allDay }
+            let a = left.event.startsAt ?? .distantPast
+            let b = right.event.startsAt ?? .distantPast
+            if a != b { return a < b }
+            return left.event.id < right.event.id
+        }
+        var ends = Array(repeating: -1, count: visibleLanes)
+        var bars: [Bar] = []
+        var hidden = Array(repeating: 0, count: days.count)
+        for span in sorted {
+            if let lane = ends.firstIndex(where: { $0 < span.first }) {
+                ends[lane] = span.last
+                bars.append(Bar(event: span.event, first: span.first, last: span.last, lane: lane))
+            } else {
+                for day in span.first...span.last { hidden[day] += 1 }
+            }
+        }
+        self.bars = bars
+        self.hidden = hidden
+    }
+}

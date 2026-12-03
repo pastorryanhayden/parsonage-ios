@@ -1,0 +1,57 @@
+import XCTest
+@testable import Parsonage
+
+final class MonthWeekLayoutTests: XCTestCase {
+    func testMultiDayEventSharesOneLaneAndCrowdedDaysCountHiddenEvents() {
+        let trip = event("trip", allDay: true)
+        let practice = event("practice")
+        let rehearsal = event("rehearsal")
+        let layout = MonthWeekLayout(days: [
+            [], [trip, practice, rehearsal], [trip], [trip], [], [], []
+        ], visibleLanes: 2)
+
+        let bar = layout.bars.first { $0.id == trip.id }
+        XCTAssertEqual(bar?.first, 1)
+        XCTAssertEqual(bar?.last, 3)
+        XCTAssertEqual(bar?.lane, 0)
+        XCTAssertEqual(layout.hidden, [0, 1, 0, 0, 0, 0, 0])
+    }
+
+    func testCalendarGridKeepsDateKeysStableAndFitsTheAPIWindow() throws {
+        let month = try XCTUnwrap(CalendarDates.date("2026-12-01"))
+        let grid = CalendarDates.monthGrid(month)
+        XCTAssertEqual(grid.count, 35)
+        XCTAssertEqual(CalendarDates.key(try XCTUnwrap(grid.first)), "2026-11-29")
+        XCTAssertEqual(CalendarDates.key(try XCTUnwrap(grid.last)), "2027-01-02")
+    }
+
+    func testWeekDecodesTimedEventsAndMultipleMealSlots() throws {
+        let body = """
+        {
+          "start":"2026-12-03", "end":"2026-12-09", "timezone":"America/Chicago",
+          "days":[{"date":"2026-12-03","weekday":"Thursday","events":[{
+            "id":"12:2026-12-03","title":"Practice","all_day":false,
+            "date":"2026-12-03","end_date":"2026-12-03","starts_at":"2026-12-03T15:30:00-06:00",
+            "ends_at":null,"calendar":"School","colors":["#123456"]
+          }],"meals":[
+            {"id":1,"meal":"lunch","kind":"meal","recipe":{"name":"Soup"}},
+            {"id":2,"meal":"dinner","kind":"out","text":null}
+          ]}]
+        }
+        """
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        decoder.dateDecodingStrategy = .iso8601
+        let week = try decoder.decode(FamilyWeek.self, from: Data(body.utf8))
+        XCTAssertEqual(week.days[0].events[0].startsAt, ISO8601DateFormatter().date(from: "2026-12-03T21:30:00Z"))
+        XCTAssertEqual(week.days[0].events[0].colors, ["#123456"])
+        XCTAssertEqual(week.days[0].meals.map(\.title), ["Soup", "Eating out"])
+    }
+
+    private func event(_ title: String, allDay: Bool = false) -> FamilyWeek.Event {
+        FamilyWeek.Event(
+            id: title, title: title, allDay: allDay,
+            startsAt: nil, endsAt: nil, calendar: nil, location: nil, notes: nil, colors: []
+        )
+    }
+}

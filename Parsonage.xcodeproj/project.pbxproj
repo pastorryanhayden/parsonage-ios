@@ -1,0 +1,421 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0034907894259C900429734C /* MonthScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A34075C8163340392939D4 /* MonthScreen.swift */; };
+		00D4122259914CD76DAAC303 /* WeekScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90C5459B643D277F48668BD /* WeekScreen.swift */; };
+		527D5C7267A63ED47C5ED8F9 /* ParsonageApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25BA0212BFBAD969C03CD29B /* ParsonageApp.swift */; };
+		5B7FA58DBA914021FCFE958B /* CalendarDates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 352B4665DD66A6B29B8B4CAE /* CalendarDates.swift */; };
+		5D7E55DED7E892E6CC4704D2 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD214DDB1ED47E3061E6B0E2 /* Models.swift */; };
+		825FCB2D7158CD93162DF528 /* AppSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5175EB30FDB3AF8FE3EA546 /* AppSession.swift */; };
+		9D6B067CED1CE624B2BD6462 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3273C24B8CB9DEF8B943E157 /* SignInView.swift */; };
+		A9B9440E161A209835069E66 /* SessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665F892DD5A5BA9DE2781CFC /* SessionKeychain.swift */; };
+		E0749B68963202D405B0CB0E /* MonthWeekLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA17F2706D271BC1A6A7AE95 /* MonthWeekLayoutTests.swift */; };
+		E87F9DDE7C05E2747F023877 /* ParsonageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1BF4CF36663A2677136788 /* ParsonageAPI.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		2FEBD5EAF7FB09C4281D00A9 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3149224D276B5CF7A1B8B1EA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4A6BA41B0186D243A3A64052;
+			remoteInfo = Parsonage;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		1A1BF4CF36663A2677136788 /* ParsonageAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsonageAPI.swift; sourceTree = "<group>"; };
+		25BA0212BFBAD969C03CD29B /* ParsonageApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsonageApp.swift; sourceTree = "<group>"; };
+		3273C24B8CB9DEF8B943E157 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
+		352B4665DD66A6B29B8B4CAE /* CalendarDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDates.swift; sourceTree = "<group>"; };
+		665F892DD5A5BA9DE2781CFC /* SessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionKeychain.swift; sourceTree = "<group>"; };
+		98A34075C8163340392939D4 /* MonthScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthScreen.swift; sourceTree = "<group>"; };
+		AA17F2706D271BC1A6A7AE95 /* MonthWeekLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthWeekLayoutTests.swift; sourceTree = "<group>"; };
+		B1E99B307D7E173B755CD1CD /* ParsonageTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ParsonageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B5175EB30FDB3AF8FE3EA546 /* AppSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSession.swift; sourceTree = "<group>"; };
+		BD214DDB1ED47E3061E6B0E2 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		D90C5459B643D277F48668BD /* WeekScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekScreen.swift; sourceTree = "<group>"; };
+		FC3F49ADAF436CBA4F104DB1 /* Parsonage.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Parsonage.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		2F4A970CC5520E9328A3006C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FC3F49ADAF436CBA4F104DB1 /* Parsonage.app */,
+				B1E99B307D7E173B755CD1CD /* ParsonageTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		8193CFA1E7DFCE8B77994FD0 /* Parsonage */ = {
+			isa = PBXGroup;
+			children = (
+				B5175EB30FDB3AF8FE3EA546 /* AppSession.swift */,
+				352B4665DD66A6B29B8B4CAE /* CalendarDates.swift */,
+				BD214DDB1ED47E3061E6B0E2 /* Models.swift */,
+				98A34075C8163340392939D4 /* MonthScreen.swift */,
+				1A1BF4CF36663A2677136788 /* ParsonageAPI.swift */,
+				25BA0212BFBAD969C03CD29B /* ParsonageApp.swift */,
+				665F892DD5A5BA9DE2781CFC /* SessionKeychain.swift */,
+				3273C24B8CB9DEF8B943E157 /* SignInView.swift */,
+				D90C5459B643D277F48668BD /* WeekScreen.swift */,
+			);
+			path = Parsonage;
+			sourceTree = "<group>";
+		};
+		9CEBAC7D8B1EC8BDA0DDD953 /* ParsonageTests */ = {
+			isa = PBXGroup;
+			children = (
+				AA17F2706D271BC1A6A7AE95 /* MonthWeekLayoutTests.swift */,
+			);
+			path = ParsonageTests;
+			sourceTree = "<group>";
+		};
+		A6054777F55F3BC851D56FC6 = {
+			isa = PBXGroup;
+			children = (
+				8193CFA1E7DFCE8B77994FD0 /* Parsonage */,
+				9CEBAC7D8B1EC8BDA0DDD953 /* ParsonageTests */,
+				2F4A970CC5520E9328A3006C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		08F28D45C9600C58275D30CF /* ParsonageTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 21B92695A443B2FBE5E5FB3A /* Build configuration list for PBXNativeTarget "ParsonageTests" */;
+			buildPhases = (
+				75AED697B74EC8A178AECDB6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BF07F23E2B632F5101336045 /* PBXTargetDependency */,
+			);
+			name = ParsonageTests;
+			packageProductDependencies = (
+			);
+			productName = ParsonageTests;
+			productReference = B1E99B307D7E173B755CD1CD /* ParsonageTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		4A6BA41B0186D243A3A64052 /* Parsonage */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 3683D33B8BCC2B4F5186DB3A /* Build configuration list for PBXNativeTarget "Parsonage" */;
+			buildPhases = (
+				6C55CFA80BABCFE7D14EC4CC /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Parsonage;
+			packageProductDependencies = (
+			);
+			productName = Parsonage;
+			productReference = FC3F49ADAF436CBA4F104DB1 /* Parsonage.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3149224D276B5CF7A1B8B1EA /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 9794E01C3CF7BCA4BA512224 /* Build configuration list for PBXProject "Parsonage" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A6054777F55F3BC851D56FC6;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2F4A970CC5520E9328A3006C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4A6BA41B0186D243A3A64052 /* Parsonage */,
+				08F28D45C9600C58275D30CF /* ParsonageTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6C55CFA80BABCFE7D14EC4CC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				825FCB2D7158CD93162DF528 /* AppSession.swift in Sources */,
+				5B7FA58DBA914021FCFE958B /* CalendarDates.swift in Sources */,
+				5D7E55DED7E892E6CC4704D2 /* Models.swift in Sources */,
+				0034907894259C900429734C /* MonthScreen.swift in Sources */,
+				E87F9DDE7C05E2747F023877 /* ParsonageAPI.swift in Sources */,
+				527D5C7267A63ED47C5ED8F9 /* ParsonageApp.swift in Sources */,
+				A9B9440E161A209835069E66 /* SessionKeychain.swift in Sources */,
+				9D6B067CED1CE624B2BD6462 /* SignInView.swift in Sources */,
+				00D4122259914CD76DAAC303 /* WeekScreen.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		75AED697B74EC8A178AECDB6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E0749B68963202D405B0CB0E /* MonthWeekLayoutTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BF07F23E2B632F5101336045 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4A6BA41B0186D243A3A64052 /* Parsonage */;
+			targetProxy = 2FEBD5EAF7FB09C4281D00A9 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0A5E831852AF1C87F1632D1E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		1325A4AF3709CA0BCCC15851 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Parsonage;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.haydenindustries.parsonage;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2D0F07B760A91ADF8CBE508B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Parsonage;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.haydenindustries.parsonage;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		819D304AC85AA79A7A7C598C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Parsonage.app/Parsonage";
+			};
+			name = Debug;
+		};
+		CC8CBFB87B0C49F1BA3DC6AE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		D2459691755397C0648C6A32 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Parsonage.app/Parsonage";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		21B92695A443B2FBE5E5FB3A /* Build configuration list for PBXNativeTarget "ParsonageTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				819D304AC85AA79A7A7C598C /* Debug */,
+				D2459691755397C0648C6A32 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		3683D33B8BCC2B4F5186DB3A /* Build configuration list for PBXNativeTarget "Parsonage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1325A4AF3709CA0BCCC15851 /* Debug */,
+				2D0F07B760A91ADF8CBE508B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9794E01C3CF7BCA4BA512224 /* Build configuration list for PBXProject "Parsonage" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC8CBFB87B0C49F1BA3DC6AE /* Debug */,
+				0A5E831852AF1C87F1632D1E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 3149224D276B5CF7A1B8B1EA /* Project object */;
+}
