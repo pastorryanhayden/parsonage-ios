@@ -56,15 +56,16 @@ struct HouseholdHome: View {
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
                 .tabItem { Label("Calendar", systemImage: "calendar") }
-                NavigationStack { MealsView(family: family) }
-                    .tabItem { Label("Meals", systemImage: "fork.knife") }
-                NavigationStack { ShoppingView(family: family) }
-                    .tabItem { Label("Groceries", systemImage: "cart") }
                 NavigationStack {
-                    FamilyView(family: family)
+                    MealsView(family: family)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
-                .tabItem { Label("Family", systemImage: "person.2") }
+                .tabItem { Label("Meals", systemImage: "fork.knife") }
+                NavigationStack {
+                    ShoppingView(family: family)
+                        .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
+                }
+                .tabItem { Label("Groceries", systemImage: "cart") }
             }
             .id(household.id)
         } else {
@@ -83,8 +84,15 @@ struct HouseholdHome: View {
 
     private var accountMenu: some View {
         Menu {
+            if let household = choice ?? households.first {
+                NavigationLink {
+                    FamilyView(family: FamilyClient(session: session, household: household))
+                } label: {
+                    Label("Family", systemImage: "person.2")
+                }
+            }
             if households.count > 1 {
-                Section("Family") {
+                Section("Switch family") {
                     ForEach(households) { household in
                         Button {
                             choice = household

@@ -1,6 +1,6 @@
 # Parsonage for iPhone
 
-The SwiftUI client for the Parsonage family app. The five tabs follow the mobile web app: Week, Calendar, Meals, Groceries, and Family. Sign in with email and password, including authenticator or recovery codes. Plan meals, maintain recipes and shopping lists, shop by store, add calendar events, and choose reminders for individual events. Calendar offers Agenda, 3-Day, and Month views. Event details identify the source calendar and family members. Month displays colored event titles and multi-day bars.
+The SwiftUI client for the Parsonage family app. The bottom tabs are Week, Calendar, Meals, and Groceries. Open Family from the account menu on any tab. Sign in with email and password, including authenticator or recovery codes. Plan meals, maintain recipes and shopping lists, shop by store, add calendar events, and choose reminders for individual events. Calendar offers Agenda, 3-Day, and Month views. Event details identify the source calendar and family members. Month displays colored event titles and multi-day bars.
 
 ## Run locally
 
