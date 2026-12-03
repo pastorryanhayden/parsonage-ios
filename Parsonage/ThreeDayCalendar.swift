@@ -10,7 +10,7 @@ struct ThreeDayCalendar: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
-                Color.clear.frame(width: gutter)
+                Color.clear.frame(width: gutter, height: 1)
                 ForEach(days) { day in
                     Text(CalendarDates.date(day.date).map { CalendarDates.label($0, .dateTime.weekday(.abbreviated).day()) } ?? day.weekday)
                         .font(.subheadline.bold()).frame(maxWidth: .infinity)
@@ -38,7 +38,7 @@ struct ThreeDayCalendar: View {
                                 HStack(alignment: .top, spacing: 0) {
                                     Text("\(h % 12 == 0 ? 12 : h % 12)\(h < 12 ? "a" : "p")")
                                         .font(.caption2).frame(width: gutter)
-                                    Divider().frame(maxWidth: .infinity, maxHeight: 1)
+                                    Rectangle().fill(.quaternary).frame(height: 1)
                                 }.frame(height: hour, alignment: .top).id(h)
                             }
                         }
