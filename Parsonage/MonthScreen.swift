@@ -3,16 +3,34 @@ import SwiftUI
 struct MonthScreen: View {
     let session: AppSession
     let household: Household
-    @State private var month = CalendarDates.monthStart(CalendarDates.date(CalendarDates.key(.now, in: .current)) ?? .now)
+    private enum Mode: String, CaseIterable { case agenda = "Agenda", three = "3-Day", month = "Month" }
+    @AppStorage("calendarView") private var mode = Mode.month
+    @State private var focus = CalendarDates.date(CalendarDates.key(.now, in: .current)) ?? .now
+    private var month: Date { CalendarDates.monthStart(focus) }
     @State private var result: FamilyWeek?
     @State private var selectedDay: FamilyWeek.Day?
     @State private var problem: String?
     @State private var loading = true
     @State private var hasLoaded = false
 
+    @State private var adding = false
+    @State private var member: Int?
+    @State private var calendarName: String?
+
     private var grid: [Date] { CalendarDates.monthGrid(month) }
     private var zone: TimeZone { result.flatMap { TimeZone(identifier: $0.timezone) } ?? .current }
     private var today: String { CalendarDates.key(.now, in: zone) }
+
+    private var dates: [Date] {
+        if mode == .month { return grid }
+        return (0..<(mode == .three ? 3 : 7)).map { CalendarDates.add($0, .day, to: focus) }
+    }
+    private var days: [FamilyWeek.Day] {
+        (result?.days ?? []).map { $0.filtered(member: member, calendar: calendarName) }
+    }
+    private func move(_ direction: Int) {
+        focus = mode == .month ? CalendarDates.add(direction, .month, to: focus) : CalendarDates.add(direction * dates.count, .day, to: focus)
+    }
 
     var body: some View {
         Group {
@@ -20,14 +38,25 @@ struct MonthScreen: View {
                 ProgressView("Loading calendar")
             } else if let problem {
                 CalendarLoadError(message: problem) { Task { await load() } }
+            } else if mode == .agenda {
+                List {
+                    ForEach(days) { day in
+                        Section(CalendarDates.date(day.date).map { CalendarDates.label($0, .dateTime.weekday(.wide).month().day()) } ?? day.weekday) {
+                            DayAgenda(day: day, family: FamilyClient(session: session, household: household))
+                        }
+                    }
+                }.refreshable { await load() }
+            } else if mode == .three {
+                ThreeDayCalendar(days: days, zone: zone, family: FamilyClient(session: session, household: household))
             } else {
                 ScrollView {
                     VStack(spacing: 1) {
                         weekdayHeader
-                        let byDate = Dictionary(uniqueKeysWithValues: (result?.days ?? []).map { ($0.date, $0) })
+                        let byDate = Dictionary(uniqueKeysWithValues: (result?.days ?? []).map { ($0.date, $0.filtered(member: member, calendar: calendarName)) })
                         ForEach(Array(stride(from: 0, to: grid.count, by: 7)), id: \.self) { index in
                             let dates = Array(grid[index..<(index + 7)])
                             MonthWeekRow(dates: dates, byDate: byDate, month: month, today: today) { date in
+                                if CalendarDates.monthStart(date) == month { focus = date }
                                 selectedDay = byDate[CalendarDates.key(date)]
                             }
                         }
@@ -44,18 +73,44 @@ struct MonthScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .background(Color(uiColor: .systemGroupedBackground))
         .safeAreaInset(edge: .top, spacing: 0) {
-            DateNavigation(
-                title: CalendarDates.label(month, .dateTime.month(.wide).year()),
-                previousLabel: "Previous month", nextLabel: "Next month",
-                previous: { month = CalendarDates.add(-1, .month, to: month) },
-                today: { if let date = CalendarDates.date(today) { month = CalendarDates.monthStart(date) } },
-                next: { month = CalendarDates.add(1, .month, to: month) }
-            )
+            VStack(spacing: 0) {
+                Picker("Calendar view", selection: $mode) {
+                    ForEach(Mode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                }.pickerStyle(.segmented).padding(.horizontal).padding(.vertical, 4)
+                DateNavigation(
+                    title: mode == .month ? CalendarDates.label(month, .dateTime.month(.wide).year()) : CalendarDates.label(focus, .dateTime.month(.wide).day()),
+                    previousLabel: "Previous \(mode.rawValue) period", nextLabel: "Next \(mode.rawValue) period",
+                    previous: { move(-1) },
+                    today: { if let date = CalendarDates.date(today) { focus = date } },
+                    next: { move(1) }
+                )
+                MemberFilter(family: FamilyClient(session: session, household: household), member: $member)
+            }
         }
-        .task(id: month) { await load() }
+        .onChange(of: session.calendarRevision) { Task { await load() } }
+        .environment(\.timeZone, zone)
+        .task(id: dates) { await load() }
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarLeading) {
+                Menu {
+                    Picker("Calendar", selection: $calendarName) {
+                        Text("All calendars").tag(nil as String?)
+                        let names = Set((result?.days ?? []).flatMap { $0.events.compactMap(\.calendar) } + [calendarName].compactMap { $0 })
+                        ForEach(names.sorted(), id: \.self) { Text($0).tag(Optional($0)) }
+                    }
+                } label: { Label("Filter by calendar", systemImage: calendarName == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill") }
+                Button("Add event", systemImage: "plus") { adding = true }
+            }
+        }
+        .sheet(isPresented: $adding) {
+            AddEventView(family: FamilyClient(session: session, household: household), timezone: zone) {
+                adding = false
+                session.calendarRevision += 1
+            }
+        }
         .sheet(item: $selectedDay) { day in
             NavigationStack {
-                List { DayAgenda(day: day) }
+                List { DayAgenda(day: day, family: FamilyClient(session: session, household: household)) }
                     .environment(\.timeZone, zone)
                     .navigationTitle(CalendarDates.date(day.date).map {
                         CalendarDates.label($0, .dateTime.weekday(.abbreviated).month(.abbreviated).day())
@@ -84,23 +139,25 @@ struct MonthScreen: View {
     }
 
     private func load() async {
-        let requested = month
-        let grid = CalendarDates.monthGrid(requested)
+        let requested = dates
         loading = true
         problem = nil
-        defer { if requested == month && !Task.isCancelled { loading = false } }
+        defer { if requested == dates && !Task.isCancelled { loading = false } }
         do {
-            let loaded = try await session.loadWeek(household: household, start: grid.first.map { CalendarDates.key($0) }, days: grid.count)
-            guard requested == month && !Task.isCancelled else { return }
+            let loaded = try await session.loadWeek(household: household, start: requested.first.map { CalendarDates.key($0) }, days: requested.count)
+            guard requested == dates && !Task.isCancelled else { return }
             result = loaded
+            if let date = selectedDay?.date {
+                selectedDay = loaded.days.first { $0.date == date }?.filtered(member: member, calendar: calendarName)
+            }
             if !hasLoaded {
                 hasLoaded = true
-                if let familyDate = CalendarDates.date(today), CalendarDates.monthStart(familyDate) != requested {
-                    month = CalendarDates.monthStart(familyDate)
+                if let familyDate = CalendarDates.date(today), familyDate != focus {
+                    focus = familyDate
                 }
             }
         } catch {
-            guard requested == month && !Task.isCancelled else { return }
+            guard requested == dates && !Task.isCancelled else { return }
             problem = error.localizedDescription
         }
     }
@@ -232,7 +289,7 @@ struct MonthWeekLayout {
             if a != b { return a < b }
             return left.event.id < right.event.id
         }
-        var ends = Array(repeating: -1, count: visibleLanes)
+        var ends = Array(repeating: -1, count: min(visibleLanes, sorted.count))
         var bars: [Bar] = []
         var hidden = Array(repeating: 0, count: days.count)
         for span in sorted {

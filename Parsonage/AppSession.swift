@@ -9,6 +9,7 @@ final class AppSession {
     private(set) var challenge: String?
     private(set) var restoring = true
     private(set) var working = false
+    var calendarRevision = 0
     var error: String?
 
     init(api: ParsonageAPI = ParsonageAPI()) {
@@ -52,6 +53,17 @@ final class AppSession {
         } catch let failure as APIError where failure.sessionExpired {
             clearSession()
             error = "Your sign-in expired. Please sign in again."
+            throw failure
+        }
+    }
+
+    func resource<T: Decodable & Sendable>(_ path: String, household: Household, method: String = "GET", fields: [String: String]? = nil, query: [URLQueryItem] = [], body: Data? = nil) async throws -> T {
+        guard let token else { throw APIError.rejected(401, nil, "Please sign in again.") }
+        do {
+            return try await api.request(path, method: method, token: token, household: household.id, query: query, fields: fields, body: body)
+        } catch let failure as APIError where failure.sessionExpired {
+            clearSession()
+            error = "Please sign in again."
             throw failure
         }
     }

@@ -36,6 +36,8 @@ struct FamilyWeek: Decodable {
 
     struct Event: Decodable, Identifiable {
         let id: String
+        var eventId: Int? = nil
+        var memberIds: [Int]? = nil
         let title: String
         let allDay: Bool
         let startsAt: Date?
@@ -49,6 +51,7 @@ struct FamilyWeek: Decodable {
     struct Meal: Decodable, Identifiable {
         let id: Int
         let meal: Slot
+        let servings: Int?
         let kind: String
         let recipe: Recipe?
         let text: String?
@@ -56,6 +59,7 @@ struct FamilyWeek: Decodable {
         var title: String { recipe?.name ?? text ?? (kind == "out" ? "Eating out" : "Meal planned") }
 
         struct Recipe: Decodable {
+            let id: Int?
             let name: String
         }
 

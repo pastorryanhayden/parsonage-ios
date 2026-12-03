@@ -44,17 +44,27 @@ struct HouseholdHome: View {
 
     var body: some View {
         if let household = choice ?? households.first {
+            let family = FamilyClient(session: session, household: household)
             TabView {
                 NavigationStack {
                     WeekScreen(session: session, household: household)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
-                .tabItem { Label("This Week", systemImage: "list.bullet.rectangle") }
+                .tabItem { Label("Week", systemImage: "house") }
                 NavigationStack {
                     MonthScreen(session: session, household: household)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
                 .tabItem { Label("Calendar", systemImage: "calendar") }
+                NavigationStack { MealsView(family: family) }
+                    .tabItem { Label("Meals", systemImage: "fork.knife") }
+                NavigationStack { ShoppingView(family: family) }
+                    .tabItem { Label("Groceries", systemImage: "cart") }
+                NavigationStack {
+                    FamilyView(family: family)
+                        .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
+                }
+                .tabItem { Label("Family", systemImage: "person.2") }
             }
             .id(household.id)
         } else {

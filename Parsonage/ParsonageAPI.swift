@@ -34,13 +34,14 @@ struct ParsonageAPI {
         let _: EmptyResponse = try await request("auth/logout", method: "POST", token: token)
     }
 
-    private func request<Response: Decodable>(
+    func request<Response: Decodable>(
         _ path: String,
         method: String = "GET",
         token: String? = nil,
         household: Int? = nil,
         query: [URLQueryItem] = [],
-        fields: [String: String]? = nil
+        fields: [String: String]? = nil,
+        body: Data? = nil
     ) async throws -> Response {
         let endpoint = URL(string: path, relativeTo: baseURL)!
         var components = URLComponents(url: endpoint, resolvingAgainstBaseURL: true)!
@@ -51,9 +52,9 @@ struct ParsonageAPI {
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         if let token { request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if let household { request.setValue(String(household), forHTTPHeaderField: "X-Household-Id") }
-        if let fields {
+        if fields != nil || body != nil {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONEncoder().encode(fields)
+            request.httpBody = try body ?? JSONEncoder().encode(fields)
         }
 
         let (data, response) = try await session.data(for: request)
@@ -76,7 +77,7 @@ struct ParsonageAPI {
         }
     }
 
-    private struct EmptyResponse: Decodable {}
+    struct EmptyResponse: Decodable {}
     private struct ServerFailure: Decodable {
         let message: String?
         let errors: [String: [String]]?

@@ -17,6 +17,23 @@ final class MonthWeekLayoutTests: XCTestCase {
         XCTAssertEqual(layout.hidden, [0, 1, 0, 0, 0, 0, 0])
     }
 
+    func testThreeDayPlacesOverlappingEventsSideBySideAndClipsOvernight() throws {
+        let day = try XCTUnwrap(CalendarDates.date("2026-12-03"))
+        func appointment(_ title: String, from: Int, until: Int) -> FamilyWeek.Event {
+            FamilyWeek.Event(id: title, title: title, allDay: false,
+                             startsAt: day.addingTimeInterval(Double(from * 3600)),
+                             endsAt: day.addingTimeInterval(Double(until * 3600)),
+                             calendar: nil, location: nil, notes: nil, colors: [])
+        }
+        let events = [appointment("Overnight", from: -1, until: 2), appointment("Early", from: 1, until: 3),
+                      appointment("Later", from: 3, until: 4)]
+        let schedule = FamilyWeek.Day(date: "2026-12-03", weekday: "Thursday", events: events, meals: [])
+        let slots = TimedPlacement.layout(day: schedule, zone: CalendarDates.utc)
+        XCTAssertEqual(slots.map(\.start), [0, 60, 180])
+        XCTAssertEqual(slots.map(\.lane), [0, 1, 0])
+        XCTAssertEqual(slots.map(\.count), [2, 2, 1])
+    }
+
     func testCalendarGridKeepsDateKeysStableAndFitsTheAPIWindow() throws {
         let month = try XCTUnwrap(CalendarDates.date("2026-12-01"))
         let grid = CalendarDates.monthGrid(month)

@@ -9,14 +9,24 @@
 /* Begin PBXBuildFile section */
 		0034907894259C900429734C /* MonthScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A34075C8163340392939D4 /* MonthScreen.swift */; };
 		00D4122259914CD76DAAC303 /* WeekScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = D90C5459B643D277F48668BD /* WeekScreen.swift */; };
+		2EE976297083580AF138E58F /* EventDetails.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF57700B21777664B3EF7089 /* EventDetails.swift */; };
+		46144B1D1B53EF636886EC08 /* MealsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43966F0882F8D012BD2A320C /* MealsView.swift */; };
+		51ED95AB3ED9AAAB934038E8 /* CalendarSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F2C7FE695F0E50205CECC51 /* CalendarSettings.swift */; };
 		527D5C7267A63ED47C5ED8F9 /* ParsonageApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25BA0212BFBAD969C03CD29B /* ParsonageApp.swift */; };
 		5B7FA58DBA914021FCFE958B /* CalendarDates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 352B4665DD66A6B29B8B4CAE /* CalendarDates.swift */; };
 		5D7E55DED7E892E6CC4704D2 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD214DDB1ED47E3061E6B0E2 /* Models.swift */; };
+		7D184977EB593582EB823700 /* ShoppingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4292A576C9F766914902733A /* ShoppingView.swift */; };
 		825FCB2D7158CD93162DF528 /* AppSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5175EB30FDB3AF8FE3EA546 /* AppSession.swift */; };
+		8395C7102C48A143EDE47B1E /* ThreeDayCalendar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9994E54CAE78055D67ABFD16 /* ThreeDayCalendar.swift */; };
+		9256FD4900F2D3EA62E95109 /* RecipeEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = F41FFF9ED69E24BE4152C450 /* RecipeEditor.swift */; };
+		94FD14744E5936F4EEEE2DB5 /* AddEventView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E58DE3736FDB4AF8C1EEF1A2 /* AddEventView.swift */; };
 		9D6B067CED1CE624B2BD6462 /* SignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3273C24B8CB9DEF8B943E157 /* SignInView.swift */; };
 		A9B9440E161A209835069E66 /* SessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665F892DD5A5BA9DE2781CFC /* SessionKeychain.swift */; };
+		AFC3B6EA1B4611A0C05E786F /* FamilyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F73FC77840BA8822962C16D6 /* FamilyView.swift */; };
+		BE212DD11DC6379F36243CB5 /* FamilyClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6671B0C59F0D55B2CE4D741F /* FamilyClient.swift */; };
 		E0749B68963202D405B0CB0E /* MonthWeekLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA17F2706D271BC1A6A7AE95 /* MonthWeekLayoutTests.swift */; };
 		E87F9DDE7C05E2747F023877 /* ParsonageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1BF4CF36663A2677136788 /* ParsonageAPI.swift */; };
+		EC0018FECDA061ABB0F0D66F /* MemberFilter.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7666224B2266701899349E8 /* MemberFilter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -32,16 +42,26 @@
 /* Begin PBXFileReference section */
 		1A1BF4CF36663A2677136788 /* ParsonageAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsonageAPI.swift; sourceTree = "<group>"; };
 		25BA0212BFBAD969C03CD29B /* ParsonageApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsonageApp.swift; sourceTree = "<group>"; };
+		2F2C7FE695F0E50205CECC51 /* CalendarSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarSettings.swift; sourceTree = "<group>"; };
 		3273C24B8CB9DEF8B943E157 /* SignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInView.swift; sourceTree = "<group>"; };
 		352B4665DD66A6B29B8B4CAE /* CalendarDates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarDates.swift; sourceTree = "<group>"; };
+		4292A576C9F766914902733A /* ShoppingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingView.swift; sourceTree = "<group>"; };
+		43966F0882F8D012BD2A320C /* MealsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MealsView.swift; sourceTree = "<group>"; };
 		665F892DD5A5BA9DE2781CFC /* SessionKeychain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionKeychain.swift; sourceTree = "<group>"; };
+		6671B0C59F0D55B2CE4D741F /* FamilyClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyClient.swift; sourceTree = "<group>"; };
 		98A34075C8163340392939D4 /* MonthScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthScreen.swift; sourceTree = "<group>"; };
+		9994E54CAE78055D67ABFD16 /* ThreeDayCalendar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThreeDayCalendar.swift; sourceTree = "<group>"; };
 		AA17F2706D271BC1A6A7AE95 /* MonthWeekLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MonthWeekLayoutTests.swift; sourceTree = "<group>"; };
 		B1E99B307D7E173B755CD1CD /* ParsonageTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ParsonageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B5175EB30FDB3AF8FE3EA546 /* AppSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSession.swift; sourceTree = "<group>"; };
 		BD214DDB1ED47E3061E6B0E2 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		C7666224B2266701899349E8 /* MemberFilter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemberFilter.swift; sourceTree = "<group>"; };
 		D90C5459B643D277F48668BD /* WeekScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekScreen.swift; sourceTree = "<group>"; };
+		E58DE3736FDB4AF8C1EEF1A2 /* AddEventView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddEventView.swift; sourceTree = "<group>"; };
+		F41FFF9ED69E24BE4152C450 /* RecipeEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecipeEditor.swift; sourceTree = "<group>"; };
+		F73FC77840BA8822962C16D6 /* FamilyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyView.swift; sourceTree = "<group>"; };
 		FC3F49ADAF436CBA4F104DB1 /* Parsonage.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Parsonage.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		FF57700B21777664B3EF7089 /* EventDetails.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EventDetails.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -57,14 +77,24 @@
 		8193CFA1E7DFCE8B77994FD0 /* Parsonage */ = {
 			isa = PBXGroup;
 			children = (
+				E58DE3736FDB4AF8C1EEF1A2 /* AddEventView.swift */,
 				B5175EB30FDB3AF8FE3EA546 /* AppSession.swift */,
 				352B4665DD66A6B29B8B4CAE /* CalendarDates.swift */,
+				2F2C7FE695F0E50205CECC51 /* CalendarSettings.swift */,
+				FF57700B21777664B3EF7089 /* EventDetails.swift */,
+				6671B0C59F0D55B2CE4D741F /* FamilyClient.swift */,
+				F73FC77840BA8822962C16D6 /* FamilyView.swift */,
+				43966F0882F8D012BD2A320C /* MealsView.swift */,
+				C7666224B2266701899349E8 /* MemberFilter.swift */,
 				BD214DDB1ED47E3061E6B0E2 /* Models.swift */,
 				98A34075C8163340392939D4 /* MonthScreen.swift */,
 				1A1BF4CF36663A2677136788 /* ParsonageAPI.swift */,
 				25BA0212BFBAD969C03CD29B /* ParsonageApp.swift */,
+				F41FFF9ED69E24BE4152C450 /* RecipeEditor.swift */,
 				665F892DD5A5BA9DE2781CFC /* SessionKeychain.swift */,
+				4292A576C9F766914902733A /* ShoppingView.swift */,
 				3273C24B8CB9DEF8B943E157 /* SignInView.swift */,
+				9994E54CAE78055D67ABFD16 /* ThreeDayCalendar.swift */,
 				D90C5459B643D277F48668BD /* WeekScreen.swift */,
 			);
 			path = Parsonage;
@@ -161,14 +191,24 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				94FD14744E5936F4EEEE2DB5 /* AddEventView.swift in Sources */,
 				825FCB2D7158CD93162DF528 /* AppSession.swift in Sources */,
 				5B7FA58DBA914021FCFE958B /* CalendarDates.swift in Sources */,
+				51ED95AB3ED9AAAB934038E8 /* CalendarSettings.swift in Sources */,
+				2EE976297083580AF138E58F /* EventDetails.swift in Sources */,
+				BE212DD11DC6379F36243CB5 /* FamilyClient.swift in Sources */,
+				AFC3B6EA1B4611A0C05E786F /* FamilyView.swift in Sources */,
+				46144B1D1B53EF636886EC08 /* MealsView.swift in Sources */,
+				EC0018FECDA061ABB0F0D66F /* MemberFilter.swift in Sources */,
 				5D7E55DED7E892E6CC4704D2 /* Models.swift in Sources */,
 				0034907894259C900429734C /* MonthScreen.swift in Sources */,
 				E87F9DDE7C05E2747F023877 /* ParsonageAPI.swift in Sources */,
 				527D5C7267A63ED47C5ED8F9 /* ParsonageApp.swift in Sources */,
+				9256FD4900F2D3EA62E95109 /* RecipeEditor.swift in Sources */,
 				A9B9440E161A209835069E66 /* SessionKeychain.swift in Sources */,
+				7D184977EB593582EB823700 /* ShoppingView.swift in Sources */,
 				9D6B067CED1CE624B2BD6462 /* SignInView.swift in Sources */,
+				8395C7102C48A143EDE47B1E /* ThreeDayCalendar.swift in Sources */,
 				00D4122259914CD76DAAC303 /* WeekScreen.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

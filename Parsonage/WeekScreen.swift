@@ -4,6 +4,7 @@ struct WeekScreen: View {
     let session: AppSession
     let household: Household
     @State private var selectedStart: String?
+    @State private var member: Int?
     @State private var week: FamilyWeek?
     @State private var problem: String?
     @State private var loading = true
@@ -18,7 +19,7 @@ struct WeekScreen: View {
                     }
                     ForEach(week.days) { day in
                         Section {
-                            DayAgenda(day: day)
+                            DayAgenda(day: day.filtered(member: member), family: FamilyClient(session: session, household: household))
                         } header: {
                             Text(dayHeader(day))
                         }
@@ -36,14 +37,18 @@ struct WeekScreen: View {
         .navigationTitle("This Week")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            DateNavigation(
-                title: week.map { rangeTitle($0) } ?? household.name,
-                previousLabel: "Previous week", nextLabel: "Next week",
-                previous: { move(-7) }, today: { selectedStart = nil },
-                next: { move(7) }
-            )
-            .disabled(week == nil || loading)
+            VStack(spacing: 0) {
+                DateNavigation(
+                    title: week.map { rangeTitle($0) } ?? household.name,
+                    previousLabel: "Previous week", nextLabel: "Next week",
+                    previous: { move(-7) }, today: { selectedStart = nil },
+                    next: { move(7) }
+                )
+                .disabled(week == nil || loading)
+                MemberFilter(family: FamilyClient(session: session, household: household), member: $member)
+            }
         }
+        .onChange(of: session.calendarRevision) { Task { await load() } }
         .task(id: selectedStart) { await load() }
     }
 
@@ -127,13 +132,18 @@ struct CalendarLoadError: View {
 
 struct DayAgenda: View {
     let day: FamilyWeek.Day
+    let family: FamilyClient
 
     var body: some View {
         if day.events.isEmpty && day.meals.isEmpty {
             Text("Nothing planned").foregroundStyle(.secondary)
         }
         ForEach(day.events) { event in
-            EventAgendaRow(event: event)
+            if let id = event.eventId {
+                NavigationLink {
+                    EventDetails(family: family, event: event, id: id)
+                } label: { EventAgendaRow(event: event) }
+            } else { EventAgendaRow(event: event) }
         }
         ForEach(FamilyWeek.Meal.Slot.allCases, id: \.self) { slot in
             if let meal = day.meals.first(where: { $0.meal == slot }) {
