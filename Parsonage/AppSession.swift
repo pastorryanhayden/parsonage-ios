@@ -68,6 +68,17 @@ final class AppSession {
         }
     }
 
+    func upload<T: Decodable & Sendable>(_ path: String, household: Household, fields: [String: String], files: [(field: String, data: Data)]) async throws -> T {
+        guard let token else { throw APIError.rejected(401, nil, "Please sign in again.") }
+        do {
+            return try await api.upload(path, token: token, household: household.id, fields: fields, files: files)
+        } catch let failure as APIError where failure.sessionExpired {
+            clearSession()
+            error = "Please sign in again."
+            throw failure
+        }
+    }
+
     func signOut() async {
         guard !working else { return }
         working = true
