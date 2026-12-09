@@ -155,21 +155,7 @@ struct RecipesView: View {
         Loaded(load: { () -> [NamedRow] in try await family.get("recipes") }) { rows in
             List(rows.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }) { row in
                 NavigationLink(row.name) {
-                    Loaded(load: { () -> RecipeDetails in try await family.get("recipes/\(row.id)") }) { recipe in
-                        List {
-                            if let servings = recipe.servings { LabeledContent("Servings", value: String(servings)) }
-                            if !recipe.ingredients.isEmpty {
-                                Section("Ingredients") {
-                                    ForEach(recipe.ingredients) { item in
-                                        Text([item.qty?.formatted(), item.unit, item.groceryItem.name, item.note].compactMap { $0 }.joined(separator: " "))
-                                    }
-                                }
-                            }
-                            if let notes = recipe.notes { Section("Directions and notes") { Text(notes).textSelection(.enabled) } }
-                            if let url = recipe.sourceUrl.flatMap(URL.init(string:)) { Link("Original recipe", destination: url) }
-                            NavigationLink("Edit recipe") { RecipeEditor(family: family, id: row.id, recipe: recipe) { revision += 1 } }
-                        }
-                    }.navigationTitle(row.name)
+                    RecipeDetailView(family: family, id: row.id, name: row.name) { revision += 1 }
                 }
             }
         }
@@ -193,5 +179,40 @@ struct RecipesView: View {
             let unit: String?
             let note: String?
         }
+    }
+}
+
+/// One recipe: servings, ingredients, directions and a way to edit it. Opened
+/// from the recipe box and from a grocery item that came from the recipe.
+struct RecipeDetailView: View {
+    let family: FamilyClient
+    let id: Int
+    let name: String
+    var changed: () -> Void = {}
+    @State private var revision = 0
+
+    var body: some View {
+        Loaded(load: { () -> RecipesView.RecipeDetails in try await family.get("recipes/\(id)") }) { recipe in
+            List {
+                if let servings = recipe.servings { LabeledContent("Servings", value: String(servings)) }
+                if !recipe.ingredients.isEmpty {
+                    Section("Ingredients") {
+                        ForEach(recipe.ingredients) { item in
+                            Text([item.qty?.formatted(), item.unit, item.groceryItem.name, item.note].compactMap { $0 }.joined(separator: " "))
+                        }
+                    }
+                }
+                if let notes = recipe.notes { Section("Directions and notes") { Text(notes).textSelection(.enabled) } }
+                if let url = recipe.sourceUrl.flatMap(URL.init(string:)) { Link("Original recipe", destination: url) }
+                NavigationLink("Edit recipe") {
+                    RecipeEditor(family: family, id: id, recipe: recipe) {
+                        revision += 1
+                        changed()
+                    }
+                }
+            }
+        }
+        .id(revision)
+        .navigationTitle(name)
     }
 }
