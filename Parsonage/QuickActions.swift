@@ -2,8 +2,9 @@ import SwiftUI
 import UIKit
 
 /// Where the Home Screen sends you: the long-press "New Journal Entry" quick
-/// action on the app icon, and the journal widget (parsonage://journal/new).
-/// A request made before sign-in waits until a family is showing.
+/// action on the app icon, the journal widget (parsonage://journal/new) and
+/// the Today widget (parsonage://today). A request made before sign-in waits
+/// until a family is showing.
 @Observable @MainActor
 final class AppRouter {
     static let shared = AppRouter()
@@ -12,12 +13,21 @@ final class AppRouter {
     static let newEntryShortcut = "com.haydenindustries.parsonage.new-journal-entry"
 
     var wantsNewJournalEntry = false
+    var wantsToday = false
 
     @discardableResult
     func open(_ url: URL) -> Bool {
-        guard url.scheme == "parsonage", url.host() == "journal" else { return false }
-        if url.path() == "/new" { wantsNewJournalEntry = true }
-        return true
+        guard url.scheme == "parsonage" else { return false }
+        switch url.host() {
+        case "journal":
+            if url.path() == "/new" { wantsNewJournalEntry = true }
+            return true
+        case "today":
+            wantsToday = true
+            return true
+        default:
+            return false
+        }
     }
 
     @discardableResult

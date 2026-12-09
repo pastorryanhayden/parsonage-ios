@@ -31,6 +31,12 @@
 		87F51E4C85C9EF4B76696FDA /* Journal.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91D1ABB8530FBBD81E8BA8CC /* Journal.swift */; };
 		0B77D485D1C37A8C44AE3915 /* QuickActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34BB707215C185C76EE85B3D /* QuickActions.swift */; };
 		DB85D8E012B6A257B0DD2E42 /* ParsonageWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = A48CBD2648583C54EC41F54E /* ParsonageWidget.swift */; };
+		6F143D12AE6004BC8C495215 /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A778B8BFB82C3442F6B1CB8 /* SharedStore.swift */; };
+		39F75C128B0528914C01D1FE /* SharedStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A778B8BFB82C3442F6B1CB8 /* SharedStore.swift */; };
+		1C991E8E81EE26B9FA021F9B /* TodayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A292E95F741107E213884AD /* TodayWidget.swift */; };
+		BC794E4D2DC8D5B938A02839 /* ParsonageAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A1BF4CF36663A2677136788 /* ParsonageAPI.swift */; };
+		373C3ADCE931DFDAA78C2E1D /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD214DDB1ED47E3061E6B0E2 /* Models.swift */; };
+		6F896CA7959376F5CA32D51C /* SessionKeychain.swift in Sources */ = {isa = PBXBuildFile; fileRef = 665F892DD5A5BA9DE2781CFC /* SessionKeychain.swift */; };
 		959F4F018229746539385139 /* ParsonageWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6E06413DA1E111978E7FDBBD /* ParsonageWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -92,6 +98,10 @@
 		91D1ABB8530FBBD81E8BA8CC /* Journal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Journal.swift; sourceTree = "<group>"; };
 		34BB707215C185C76EE85B3D /* QuickActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickActions.swift; sourceTree = "<group>"; };
 		A48CBD2648583C54EC41F54E /* ParsonageWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ParsonageWidget.swift; sourceTree = "<group>"; };
+		4A778B8BFB82C3442F6B1CB8 /* SharedStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedStore.swift; sourceTree = "<group>"; };
+		8A292E95F741107E213884AD /* TodayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayWidget.swift; sourceTree = "<group>"; };
+		0C063509AEFFB78241364636 /* Parsonage.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Parsonage.entitlements; sourceTree = "<group>"; };
+		24AAD30A3CB68BAAE0C9CE05 /* ParsonageWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ParsonageWidget.entitlements; sourceTree = "<group>"; };
 		6E06413DA1E111978E7FDBBD /* ParsonageWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = ParsonageWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -124,9 +134,11 @@
 				98A34075C8163340392939D4 /* MonthScreen.swift */,
 				1A1BF4CF36663A2677136788 /* ParsonageAPI.swift */,
 				25BA0212BFBAD969C03CD29B /* ParsonageApp.swift */,
+				0C063509AEFFB78241364636 /* Parsonage.entitlements */,
 				34BB707215C185C76EE85B3D /* QuickActions.swift */,
 				F41FFF9ED69E24BE4152C450 /* RecipeEditor.swift */,
 				665F892DD5A5BA9DE2781CFC /* SessionKeychain.swift */,
+				4A778B8BFB82C3442F6B1CB8 /* SharedStore.swift */,
 				4292A576C9F766914902733A /* ShoppingView.swift */,
 				3273C24B8CB9DEF8B943E157 /* SignInView.swift */,
 				9994E54CAE78055D67ABFD16 /* ThreeDayCalendar.swift */,
@@ -147,6 +159,8 @@
 			isa = PBXGroup;
 			children = (
 				A48CBD2648583C54EC41F54E /* ParsonageWidget.swift */,
+				24AAD30A3CB68BAAE0C9CE05 /* ParsonageWidget.entitlements */,
+				8A292E95F741107E213884AD /* TodayWidget.swift */,
 			);
 			path = ParsonageWidget;
 			sourceTree = "<group>";
@@ -284,6 +298,7 @@
 				0B77D485D1C37A8C44AE3915 /* QuickActions.swift in Sources */,
 				9256FD4900F2D3EA62E95109 /* RecipeEditor.swift in Sources */,
 				A9B9440E161A209835069E66 /* SessionKeychain.swift in Sources */,
+				6F143D12AE6004BC8C495215 /* SharedStore.swift in Sources */,
 				7D184977EB593582EB823700 /* ShoppingView.swift in Sources */,
 				9D6B067CED1CE624B2BD6462 /* SignInView.swift in Sources */,
 				8395C7102C48A143EDE47B1E /* ThreeDayCalendar.swift in Sources */,
@@ -304,6 +319,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				DB85D8E012B6A257B0DD2E42 /* ParsonageWidget.swift in Sources */,
+				1C991E8E81EE26B9FA021F9B /* TodayWidget.swift in Sources */,
+				373C3ADCE931DFDAA78C2E1D /* Models.swift in Sources */,
+				BC794E4D2DC8D5B938A02839 /* ParsonageAPI.swift in Sources */,
+				6F896CA7959376F5CA32D51C /* SessionKeychain.swift in Sources */,
+				39F75C128B0528914C01D1FE /* SharedStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -387,6 +407,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = Parsonage/Parsonage.entitlements;
 				INFOPLIST_FILE = Parsonage/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Parsonage;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -410,6 +431,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = Parsonage/Parsonage.entitlements;
 				INFOPLIST_FILE = Parsonage/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Parsonage;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -529,6 +551,7 @@
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = ParsonageWidget/ParsonageWidget.entitlements;
 				INFOPLIST_FILE = ParsonageWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Parsonage;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -548,6 +571,7 @@
 			buildSettings = {
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
+				CODE_SIGN_ENTITLEMENTS = ParsonageWidget/ParsonageWidget.entitlements;
 				INFOPLIST_FILE = ParsonageWidget/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Parsonage;
 				LD_RUNPATH_SEARCH_PATHS = (

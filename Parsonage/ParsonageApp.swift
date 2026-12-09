@@ -1,9 +1,11 @@
 import SwiftUI
+import WidgetKit
 
 @main
 struct ParsonageApp: App {
     @UIApplicationDelegateAdaptor(ParsonageAppDelegate.self) private var appDelegate
     @State private var session = AppSession()
+    @Environment(\.scenePhase) private var scenePhase
     private let router = AppRouter.shared
 
     var body: some Scene {
@@ -20,6 +22,10 @@ struct ParsonageApp: App {
             .tint(.parsonageGreen)
             .task { await session.restore() }
             .onOpenURL { router.open($0) }
+            // Whatever changed in the app shows on the Today widget once you leave.
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { WidgetCenter.shared.reloadAllTimelines() }
+            }
         }
     }
 }
@@ -45,6 +51,7 @@ struct HouseholdHome: View {
     @State private var choice: Household?
     @State private var tab = HomeTab.week
     @State private var composingJournalEntry = false
+    @State private var todayRequest = 0
 
     enum HomeTab: Hashable { case week, calendar, meals, groceries, journal }
 
@@ -55,7 +62,7 @@ struct HouseholdHome: View {
             let family = FamilyClient(session: session, household: household)
             TabView(selection: $tab) {
                 NavigationStack {
-                    WeekScreen(session: session, household: household)
+                    WeekScreen(session: session, household: household, todayRequest: todayRequest)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
                 .tabItem { Label("Week", systemImage: "house") }
@@ -89,6 +96,10 @@ struct HouseholdHome: View {
             // From the app icon's quick action or the Home Screen widget.
             .onAppear(perform: openNewJournalEntryIfAsked)
             .onChange(of: router.wantsNewJournalEntry) { openNewJournalEntryIfAsked() }
+            .onAppear(perform: openTodayIfAsked)
+            .onChange(of: router.wantsToday) { openTodayIfAsked() }
+            // The Today widget shows the family that's showing here.
+            .onAppear { shareWithWidget(household) }
         } else {
             NavigationStack {
                 ContentUnavailableView {
@@ -101,6 +112,21 @@ struct HouseholdHome: View {
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
             }
         }
+    }
+
+    /// From the Today widget: the Week tab, back on today.
+    private func openTodayIfAsked() {
+        guard router.wantsToday else { return }
+        router.wantsToday = false
+        tab = .week
+        todayRequest += 1
+    }
+
+    private func shareWithWidget(_ household: Household) {
+        guard SharedStore.householdId != household.id else { return }
+        SharedStore.householdId = household.id
+        SharedStore.todaySnapshot = nil
+        WidgetCenter.shared.reloadAllTimelines()
     }
 
     private func openNewJournalEntryIfAsked() {

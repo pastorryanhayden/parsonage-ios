@@ -13,7 +13,7 @@ targets:
     platform: iOS
     sources:
       - path: Parsonage
-        excludes: [Info.plist]
+        excludes: [Info.plist, Parsonage.entitlements]
     dependencies:
       - target: ParsonageWidget
         embed: true
@@ -25,6 +25,8 @@ targets:
         # Only the URL scheme (for the widget) and the Home Screen quick action;
         # everything else is generated from the INFOPLIST_KEY settings.
         INFOPLIST_FILE: Parsonage/Info.plist
+        # The app group lets the Today widget read the sign-in and family.
+        CODE_SIGN_ENTITLEMENTS: Parsonage/Parsonage.entitlements
         INFOPLIST_KEY_NSCameraUsageDescription: Take a photo for the family journal.
         INFOPLIST_KEY_CFBundleDisplayName: Parsonage
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
@@ -37,12 +39,18 @@ targets:
     platform: iOS
     sources:
       - path: ParsonageWidget
-        excludes: [Info.plist]
+        excludes: [Info.plist, ParsonageWidget.entitlements]
+      # The Today widget talks to Parsonage with the app's own API code.
+      - Parsonage/ParsonageAPI.swift
+      - Parsonage/Models.swift
+      - Parsonage/SessionKeychain.swift
+      - Parsonage/SharedStore.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.haydenindustries.parsonage.widget
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: ParsonageWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: ParsonageWidget/ParsonageWidget.entitlements
         INFOPLIST_KEY_CFBundleDisplayName: Parsonage
         SKIP_INSTALL: YES
         TARGETED_DEVICE_FAMILY: "1,2"

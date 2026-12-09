@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import WidgetKit
 
 @Observable @MainActor
 final class AppSession {
@@ -23,6 +24,12 @@ final class AppSession {
             guard let saved = try SessionKeychain.load() else { return }
             account = try await api.account(token: saved)
             token = saved
+            // A sign-in saved before the Today widget existed moves into the
+            // app group, so the widget can read it.
+            if (try? SessionKeychain.loadShared()) != saved {
+                try? SessionKeychain.save(saved)
+                WidgetCenter.shared.reloadAllTimelines()
+            }
         } catch let failure as APIError where failure.sessionExpired {
             clearSession()
         } catch {
@@ -109,6 +116,7 @@ final class AppSession {
             self.token = token
             self.account = account
             challenge = nil
+            WidgetCenter.shared.reloadAllTimelines()
         } catch let failure as APIError where failure.challengeExpired {
             restartSignIn()
             error = failure.localizedDescription
@@ -121,6 +129,8 @@ final class AppSession {
     private func clearSession() -> Bool {
         do {
             try SessionKeychain.clear()
+            SharedStore.clear()
+            WidgetCenter.shared.reloadAllTimelines()
             token = nil
             account = nil
             challenge = nil
