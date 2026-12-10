@@ -1,7 +1,19 @@
 import Foundation
 
 struct ParsonageAPI {
-    private let baseURL = URL(string: "https://parsonage.haydenindustries.com/api/")!
+    private let baseURL = Self.defaultBaseURL
+
+    /// Production, except that a debug build run with PARSONAGE_API_URL set
+    /// (e.g. http://127.0.0.1:8000/api/ against `php artisan serve`) talks to
+    /// that server instead. Release builds always use production.
+    private static var defaultBaseURL: URL {
+        #if DEBUG
+        if let override = ProcessInfo.processInfo.environment["PARSONAGE_API_URL"], let url = URL(string: override) {
+            return url
+        }
+        #endif
+        return URL(string: "https://parsonage.haydenindustries.com/api/")!
+    }
     let session: URLSession
 
     init(session: URLSession = URLSession(configuration: .ephemeral)) {

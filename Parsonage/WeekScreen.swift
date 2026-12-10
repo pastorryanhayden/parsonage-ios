@@ -13,7 +13,10 @@ struct WeekScreen: View {
 
     var body: some View {
         Group {
-            if let week, !loading {
+            // Once a week has loaded it stays on screen while the next load
+            // runs (coming back to the tab, pull to refresh, a new week), so
+            // switching tabs never blanks the screen.
+            if let week {
                 List {
                     if let problem {
                         Label(problem, systemImage: "exclamationmark.circle")
@@ -31,9 +34,10 @@ struct WeekScreen: View {
                 .environment(\.timeZone, TimeZone(identifier: week.timezone) ?? .current)
                 .refreshable { await load() }
             } else if loading {
-                ProgressView("Loading your week")
+                Color.clear
             } else {
                 CalendarLoadError(message: problem) { Task { await load() } }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .navigationTitle("This Week")
@@ -46,10 +50,11 @@ struct WeekScreen: View {
                     previous: { move(-7) }, today: { selectedStart = nil },
                     next: { move(7) }
                 )
-                .disabled(week == nil || loading)
+                .disabled(week == nil)
                 MemberFilter(family: FamilyClient(session: session, household: household), member: $member)
             }
         }
+        .fullScreenLoading(week == nil && loading)
         .onChange(of: session.calendarRevision) { Task { await load() } }
         .onChange(of: todayRequest) {
             if selectedStart == nil { Task { await load() } } else { selectedStart = nil }
@@ -116,6 +121,39 @@ struct DateNavigation: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 4)
         .background(Color(uiColor: .systemBackground))
+    }
+}
+
+/// The whole screen while a tab loads for the first time: the Parsonage mark
+/// and a spinner on a plain background, with the navigation bar, date
+/// header and filters hidden so nothing sits half-drawn around it. The tab
+/// bar stays, so you can still switch tabs.
+struct FullScreenLoader: View {
+    var body: some View {
+        VStack(spacing: 18) {
+            Image(systemName: "house.lodge")
+                .font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(Color.parsonageGreen)
+                .frame(width: 68, height: 68)
+                .background(Color.parsonageGreen.opacity(0.13), in: RoundedRectangle(cornerRadius: 20))
+            ProgressView()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(uiColor: .systemGroupedBackground))
+        .ignoresSafeArea()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Loading")
+    }
+}
+
+extension View {
+    /// Covers the screen with ``FullScreenLoader`` and hides the navigation
+    /// bar while `loading` is true.
+    func fullScreenLoading(_ loading: Bool) -> some View {
+        self
+            .overlay { if loading { FullScreenLoader().transition(.opacity) } }
+            .toolbar(loading ? .hidden : .automatic, for: .navigationBar)
+            .animation(.easeOut(duration: 0.2), value: loading)
     }
 }
 

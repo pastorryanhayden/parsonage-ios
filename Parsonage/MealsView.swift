@@ -8,7 +8,9 @@ struct MealsView: View {
     @State private var built = false
 
     var body: some View {
-        Loaded(load: { try await family.session.loadWeek(household: family.household, start: start) }) { week in
+        // Full screen the first time the tab opens; moving between weeks
+        // keeps the bar and shows a small spinner.
+        Loaded(fullScreen: start == nil && revision == 0, load: { try await family.session.loadWeek(household: family.household, start: start) }) { week in
             List {
                 DateNavigation(title: CalendarDates.date(week.start).map { CalendarDates.label($0, .dateTime.month(.wide).day()) } ?? week.start, previousLabel: "Previous week", nextLabel: "Next week",
                                previous: { move(week, -7) }, today: { start = nil }, next: { move(week, 7) })

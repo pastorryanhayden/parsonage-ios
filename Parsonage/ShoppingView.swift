@@ -99,7 +99,10 @@ struct ShoppingView: View {
     @State private var recipe: RecipeRef?
 
     var body: some View {
-        Loaded(load: { () -> ([NamedRow], [ShoppingList]) in
+        // The first time, the loader stays up until the list itself has
+        // arrived, not just the stores; switching stores later shows a small
+        // spinner in place.
+        Loaded(fullScreen: true, holdLoader: runStore == nil && pantry == nil && loadError == nil, load: { () -> ([NamedRow], [ShoppingList]) in
             async let stores: [NamedRow] = family.get("stores")
             async let lists: [ShoppingList] = family.get("lists")
             return try await (stores, lists)

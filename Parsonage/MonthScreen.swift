@@ -12,6 +12,9 @@ struct MonthScreen: View {
     @State private var problem: String?
     @State private var loading = true
     @State private var hasLoaded = false
+    /// True until someone moves off today, so the calendar follows the date
+    /// when the app stays open past midnight.
+    @State private var followsToday = true
 
     @State private var adding = false
     @State private var member: Int?
@@ -29,15 +32,19 @@ struct MonthScreen: View {
         (result?.days ?? []).map { $0.filtered(member: member, calendar: calendarName) }
     }
     private func move(_ direction: Int) {
+        followsToday = false
         focus = mode == .month ? CalendarDates.add(direction, .month, to: focus) : CalendarDates.add(direction * dates.count, .day, to: focus)
     }
 
     var body: some View {
         Group {
-            if loading {
-                ProgressView("Loading calendar")
+            // Only the very first load shows a spinner; after that the last
+            // calendar stays up while a fresh one loads.
+            if result == nil && loading {
+                Color.clear
             } else if let problem {
                 CalendarLoadError(message: problem) { Task { await load() } }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if mode == .agenda {
                 List {
                     ForEach(days) { day in
@@ -56,7 +63,7 @@ struct MonthScreen: View {
                         ForEach(Array(stride(from: 0, to: grid.count, by: 7)), id: \.self) { index in
                             let dates = Array(grid[index..<(index + 7)])
                             MonthWeekRow(dates: dates, byDate: byDate, month: month, today: today) { date in
-                                if CalendarDates.monthStart(date) == month { focus = date }
+                                if CalendarDates.monthStart(date) == month { focus = date; followsToday = false }
                                 selectedDay = byDate[CalendarDates.key(date)]
                             }
                         }
@@ -81,12 +88,13 @@ struct MonthScreen: View {
                     title: mode == .month ? CalendarDates.label(month, .dateTime.month(.wide).year()) : CalendarDates.label(focus, .dateTime.month(.wide).day()),
                     previousLabel: "Previous \(mode.rawValue) period", nextLabel: "Next \(mode.rawValue) period",
                     previous: { move(-1) },
-                    today: { if let date = CalendarDates.date(today) { focus = date } },
+                    today: { if let date = CalendarDates.date(today) { focus = date; followsToday = true } },
                     next: { move(1) }
                 )
                 MemberFilter(family: FamilyClient(session: session, household: household), member: $member)
             }
         }
+        .fullScreenLoading(result == nil && loading)
         .onChange(of: session.calendarRevision) { Task { await load() } }
         .environment(\.timeZone, zone)
         .task(id: dates) { await load() }
@@ -150,7 +158,9 @@ struct MonthScreen: View {
             if let date = selectedDay?.date {
                 selectedDay = loaded.days.first { $0.date == date }?.filtered(member: member, calendar: calendarName)
             }
-            if !hasLoaded {
+            // Land on the family's today the first time, and again whenever the
+            // date has rolled over while the app stayed open.
+            if !hasLoaded || followsToday {
                 hasLoaded = true
                 if let familyDate = CalendarDates.date(today), familyDate != focus {
                     focus = familyDate
