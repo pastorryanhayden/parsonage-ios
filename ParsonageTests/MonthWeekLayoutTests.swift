@@ -72,3 +72,50 @@ final class MonthWeekLayoutTests: XCTestCase {
         )
     }
 }
+
+/// The grocery run is changed in place while shopping, so the list never jumps.
+final class GroceryRunTests: XCTestCase {
+    private func run(_ json: String) throws -> StoreRun {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(StoreRun.self, from: Data(json.utf8))
+    }
+
+    private func item(_ id: Int, _ name: String, status: String = "needed", store: String = "1", recipes: String = "[]") -> String {
+        #"{"id": \#(id), "grocery_item": {"id": \#(id + 100), "name": "\#(name)", "section_id": 5}, "qty": null, "unit": null, "note": null, "status": "\#(status)", "store_id": \#(store), "recipes": \#(recipes)}"#
+    }
+
+    func testCheckingOffChangesTheItemWhereItIsAndReadsItsRecipes() throws {
+        var groceries = try run(#"""
+        {"either": [\#(item(1, "Bananas", store: "null"))],
+         "sections": [{"section": {"id": 5, "name": "Dairy"}, "items": [\#(item(2, "Cheese", recipes: #"[{"id": 7, "name": "Tacos", "note": "shredded cheddar"}]"#)), \#(item(3, "Milk"))]}],
+         "in_cart": []}
+        """#)
+
+        XCTAssertEqual(groceries.sections[0].items[0].recipes?.first?.label, "Tacos (shredded cheddar)")
+
+        groceries.update(2) { $0.status = "in_cart" }
+        groceries.update(1) { $0.status = "in_cart"; $0.storeId = 1 }
+
+        XCTAssertEqual(groceries.sections[0].items.map(\.id), [2, 3])
+        XCTAssertTrue(groceries.sections[0].items[0].inCart)
+        XCTAssertEqual(groceries.either.first?.storeId, 1)
+        XCTAssertEqual(groceries.leftCount, 1)
+        XCTAssertEqual(groceries.cartCount, 2)
+    }
+
+    func testAFreshLoadKeepsThisTripsCheckedItemsInTheirAisle() throws {
+        let before = try run(#"""
+        {"either": [], "sections": [{"section": {"id": 5, "name": "Dairy"}, "items": [\#(item(2, "Cheese")), \#(item(3, "Milk"))]}], "in_cart": []}
+        """#)
+        var fresh = try run(#"""
+        {"either": [], "sections": [{"section": {"id": 5, "name": "Dairy"}, "items": [\#(item(4, "Butter")), \#(item(3, "Milk"))]}],
+         "in_cart": [\#(item(2, "Cheese", status: "in_cart")), \#(item(9, "Eggs", status: "in_cart"))]}
+        """#)
+
+        fresh.keepInPlace([2], from: before)
+
+        XCTAssertEqual(fresh.sections[0].items.map(\.id), [4, 2, 3]) // Butter, Cheese, Milk
+        XCTAssertEqual(fresh.inCart.map(\.id), [9])                  // checked on an earlier trip
+    }
+}
