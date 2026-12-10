@@ -63,6 +63,26 @@ final class MonthWeekLayoutTests: XCTestCase {
         XCTAssertEqual(week.days[0].events[0].startsAt, ISO8601DateFormatter().date(from: "2026-12-03T21:30:00Z"))
         XCTAssertEqual(week.days[0].events[0].colors, ["#123456"])
         XCTAssertEqual(week.days[0].meals.map(\.title), ["Soup", "Eating out"])
+        XCTAssertEqual(week.days[0].events[0].occurrenceDate, "2026-12-03")
+        XCTAssertNil(week.days[0].events[0].repeats)
+    }
+
+    func testARepeatKnowsWhichDayItIsForDeleting() throws {
+        let body = """
+        {"id":"7:2026-12-15","event_id":7,"title":"Piano","all_day":false,"date":"2026-12-15",
+         "repeats":true,"read_only":false,"starts_at":"2026-12-15T16:00:00-06:00","ends_at":null,
+         "calendar":null,"colors":[]}
+        """
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        decoder.dateDecodingStrategy = .iso8601
+        let piano = try decoder.decode(FamilyWeek.Event.self, from: Data(body.utf8))
+        XCTAssertEqual(piano.eventId, 7)
+        XCTAssertEqual(piano.occurrenceDate, "2026-12-15")
+        XCTAssertEqual(piano.repeats, true)
+        XCTAssertEqual(piano.readOnly, false)
+        XCTAssertEqual(event("9:2026-12-20").occurrenceDate, "2026-12-20")
+        XCTAssertNil(event("Untitled").occurrenceDate)
     }
 
     private func event(_ title: String, allDay: Bool = false) -> FamilyWeek.Event {

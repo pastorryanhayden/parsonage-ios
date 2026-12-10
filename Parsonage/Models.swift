@@ -38,6 +38,10 @@ struct FamilyWeek: Decodable {
         let id: String
         var eventId: Int? = nil
         var memberIds: [Int]? = nil
+        /// The day this occurrence starts on (YYYY-MM-DD), for skipping one repeat.
+        var date: String? = nil
+        var repeats: Bool? = nil
+        var readOnly: Bool? = nil
         let title: String
         let allDay: Bool
         let startsAt: Date?
@@ -46,6 +50,11 @@ struct FamilyWeek: Decodable {
         let location: String?
         let notes: String?
         let colors: [String]
+
+        /// The day this occurrence starts on; older responses only carry it in the id ("12:2026-12-14").
+        var occurrenceDate: String? {
+            date ?? id.split(separator: ":", maxSplits: 1).dropFirst().first.map(String.init)
+        }
     }
 
     struct Meal: Decodable, Identifiable {
