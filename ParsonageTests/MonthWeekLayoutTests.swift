@@ -87,8 +87,9 @@ final class GroceryRunTests: XCTestCase {
 
     func testCheckingOffChangesTheItemWhereItIsAndReadsItsRecipes() throws {
         var groceries = try run(#"""
-        {"either": [\#(item(1, "Bananas", store: "null"))],
-         "sections": [{"section": {"id": 5, "name": "Dairy"}, "items": [\#(item(2, "Cheese", recipes: #"[{"id": 7, "name": "Tacos", "note": "shredded cheddar"}]"#)), \#(item(3, "Milk"))]}],
+        {"either": [],
+         "sections": [{"section": {"id": 5, "name": "Dairy"}, "items": [\#(item(2, "Cheese", recipes: #"[{"id": 7, "name": "Tacos", "note": "shredded cheddar"}]"#)), \#(item(3, "Milk", store: "null"))]},
+                      {"section": {"id": 6, "name": "Produce"}, "items": [\#(item(1, "Bananas", store: "null"))]}],
          "in_cart": []}
         """#)
 
@@ -99,7 +100,7 @@ final class GroceryRunTests: XCTestCase {
 
         XCTAssertEqual(groceries.sections[0].items.map(\.id), [2, 3])
         XCTAssertTrue(groceries.sections[0].items[0].inCart)
-        XCTAssertEqual(groceries.either.first?.storeId, 1)
+        XCTAssertEqual(groceries.sections[1].items.first?.storeId, 1)
         XCTAssertEqual(groceries.leftCount, 1)
         XCTAssertEqual(groceries.cartCount, 2)
     }
