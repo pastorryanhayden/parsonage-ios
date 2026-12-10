@@ -117,8 +117,11 @@ struct MonthScreen: View {
             }
         }
         .sheet(item: $selectedDay) { day in
+            // Reads the day from the latest load, so an event deleted or edited
+            // from this sheet doesn't linger in it.
+            let current = result?.days.first(where: { $0.date == day.date })?.filtered(member: member, calendar: calendarName) ?? day
             NavigationStack {
-                List { DayAgenda(day: day, family: FamilyClient(session: session, household: household)) }
+                List { DayAgenda(day: current, family: FamilyClient(session: session, household: household)) }
                     .environment(\.timeZone, zone)
                     .navigationTitle(CalendarDates.date(day.date).map {
                         CalendarDates.label($0, .dateTime.weekday(.abbreviated).month(.abbreviated).day())

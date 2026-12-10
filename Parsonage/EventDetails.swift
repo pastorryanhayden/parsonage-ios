@@ -31,7 +31,10 @@ struct EventDetails: View {
                 EventNoticeForm(family: family, id: id, notice: notice)
             }
             Loaded(load: { () -> EditableEvent in try await family.get("events/\(id)") }) { original in
-                if !original.readOnly {
+                if original.readOnly {
+                    Text("From \(event.calendar ?? "another calendar"), so change or delete it there.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } else {
                     Button(original.rrule == nil ? "Edit event" : "Edit repeating series") { editing = true }
                         .sheet(isPresented: $editing) {
                             AddEventView(family: family, timezone: timezone, event: original) {
@@ -40,9 +43,78 @@ struct EventDetails: View {
                                 dismiss()
                             }
                         }
+                    DeleteEventSection(family: family, id: id, title: original.title, date: event.occurrenceDate, repeats: original.rrule != nil) {
+                        family.session.calendarRevision += 1
+                        dismiss()
+                    }
                 }
             }
         }.navigationTitle("Event")
+    }
+}
+
+/// Deletes the event after asking. A repeating one can lose just this day,
+/// this day and the later ones, or every one.
+private struct DeleteEventSection: View {
+    let family: FamilyClient
+    let id: Int
+    let title: String
+    /// The day this occurrence starts on (YYYY-MM-DD).
+    let date: String?
+    let repeats: Bool
+    let deleted: () -> Void
+    @State private var asking = false
+    @State private var busy = false
+    @State private var error: String?
+
+    var body: some View {
+        Section {
+            Button(role: .destructive) { asking = true } label: {
+                HStack {
+                    Label(repeats ? "Delete…" : "Delete event", systemImage: "trash")
+                    if busy { Spacer(); ProgressView() }
+                }
+            }
+            .disabled(busy)
+            .confirmationDialog("Delete “\(title)”?", isPresented: $asking, titleVisibility: .visible) {
+                if repeats {
+                    if let date {
+                        Button("Just \(dayLabel(date))", role: .destructive) { remove(date: date, following: false) }
+                        Button("This and later ones", role: .destructive) { remove(date: date, following: true) }
+                    }
+                    Button("Every one", role: .destructive) { remove(date: nil, following: false) }
+                } else {
+                    Button("Delete event", role: .destructive) { remove(date: nil, following: false) }
+                }
+                Button("Keep it", role: .cancel) {}
+            } message: {
+                Text(repeats ? "This event repeats. It comes off everyone’s calendar." : "It comes off everyone’s calendar.")
+            }
+        }
+        .alert("Couldn’t delete the event", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button("OK") {}
+        } message: { Text(error ?? "") }
+    }
+
+    private func dayLabel(_ key: String) -> String {
+        CalendarDates.date(key).map { CalendarDates.label($0, .dateTime.weekday(.abbreviated).month(.abbreviated).day()) } ?? key
+    }
+
+    private func remove(date: String?, following: Bool) {
+        guard !busy else { return }
+        busy = true
+        var query: [URLQueryItem] = []
+        if let date { query.append(URLQueryItem(name: "date", value: date)) }
+        if following { query.append(URLQueryItem(name: "following", value: "1")) }
+        Task {
+            defer { busy = false }
+            do {
+                let _: ParsonageAPI.EmptyResponse = try await family.session.resource("events/\(id)", household: family.household, method: "DELETE", query: query)
+                deleted()
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
     }
 }
 
