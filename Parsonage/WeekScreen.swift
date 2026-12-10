@@ -3,6 +3,8 @@ import SwiftUI
 struct WeekScreen: View {
     let session: AppSession
     let household: Household
+    /// Goes up each time the Today widget is tapped.
+    var todayRequest = 0
     @State private var selectedStart: String?
     @State private var member: Int?
     @State private var week: FamilyWeek?
@@ -49,6 +51,9 @@ struct WeekScreen: View {
             }
         }
         .onChange(of: session.calendarRevision) { Task { await load() } }
+        .onChange(of: todayRequest) {
+            if selectedStart == nil { Task { await load() } } else { selectedStart = nil }
+        }
         .task(id: selectedStart) { await load() }
     }
 

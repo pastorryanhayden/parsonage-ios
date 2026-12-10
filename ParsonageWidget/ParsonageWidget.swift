@@ -4,6 +4,7 @@ import WidgetKit
 @main
 struct ParsonageWidgets: WidgetBundle {
     var body: some Widget {
+        TodayWidget()
         NewJournalEntryWidget()
     }
 }
