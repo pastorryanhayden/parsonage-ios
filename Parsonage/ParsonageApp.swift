@@ -12,7 +12,7 @@ struct ParsonageApp: App {
         WindowGroup {
             Group {
                 if session.restoring {
-                    ProgressView("Opening Parsonage")
+                    FullScreenLoader()
                 } else if let account = session.account {
                     HouseholdHome(account: account, session: session, router: router)
                 } else {

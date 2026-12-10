@@ -51,7 +51,7 @@ struct JournalView: View {
                     Button("Try again") { Task { await reload() } }
                 }
             } else if !loaded {
-                ProgressView()
+                Color.clear
             } else if entries.isEmpty {
                 ContentUnavailableView {
                     Label("Nothing here yet", systemImage: "book")
@@ -91,6 +91,7 @@ struct JournalView: View {
             }
         }
         .navigationTitle("Journal")
+        .fullScreenLoading(!loaded && (error == nil || !entries.isEmpty))
         .toolbar {
             ToolbarItem(placement: .topBarLeading) {
                 Button { composing = true } label: { Label("New entry", systemImage: "square.and.pencil") }

@@ -8,16 +8,23 @@ struct MemberFilter: View {
         let name: String
         let color: String?
     }
+    /// "Everyone" shows straight away and the family's chips join it when they
+    /// load, so the row never shows a spinner or changes height.
+    @State private var people: [Person] = []
 
     var body: some View {
-        Loaded(load: { () -> [Person] in try await family.get("members") }) { people in
-            ScrollView(.horizontal) {
-                HStack {
-                    chip("Everyone", id: nil, color: nil)
-                    ForEach(people) { chip($0.name, id: $0.id, color: $0.color) }
-                }.padding(.horizontal)
-            }.scrollIndicators(.hidden)
-        }.padding(.vertical, 4)
+        ScrollView(.horizontal) {
+            HStack {
+                chip("Everyone", id: nil, color: nil)
+                ForEach(people) { chip($0.name, id: $0.id, color: $0.color) }
+            }.padding(.horizontal)
+        }
+        .scrollIndicators(.hidden)
+        .padding(.vertical, 4)
+        .task {
+            // A failed load keeps whatever chips were already showing.
+            if let loaded: [Person] = try? await family.get("members") { people = loaded }
+        }
     }
 
     private func chip(_ title: String, id: Int?, color: String?) -> some View {

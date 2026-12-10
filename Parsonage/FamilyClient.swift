@@ -14,6 +14,12 @@ struct FamilyClient {
 }
 
 struct Loaded<Value, Content: View>: View {
+    /// True for a whole tab's content: the first load covers the screen with
+    /// ``FullScreenLoader`` instead of a small spinner under the title.
+    var fullScreen = false
+    /// Keeps the full-screen loader up after the value arrives, while the
+    /// content does a second load of its own.
+    var holdLoader = false
     let load: () async throws -> Value
     @ViewBuilder let content: (Value) -> Content
     @State private var value: Value?
@@ -25,10 +31,13 @@ struct Loaded<Value, Content: View>: View {
                 ContentUnavailableView { Label("Couldn’t load this section", systemImage: "wifi.exclamationmark") } description: { Text(error) } actions: { Button("Try again") { Task { await refresh() } } }
             } else if let value {
                 content(value).refreshable { await refresh() }
+            } else if fullScreen {
+                Color.clear
             } else {
                 ProgressView()
             }
         }
+        .fullScreenLoading(fullScreen && error == nil && (value == nil || holdLoader))
         .task { await refresh() }
     }
 
