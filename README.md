@@ -1,6 +1,6 @@
 # Parsonage for iPhone
 
-The SwiftUI client for the Parsonage family app. The bottom tabs are Week, Calendar, Meals, Groceries, and Journal. Open Family from the account menu on any tab. Sign in with email and password, including authenticator or recovery codes. Plan meals, maintain recipes and shopping lists, shop by store, add calendar events, and choose reminders for individual events. Calendar offers Agenda, 3-Day, and Month views. Event details identify the source calendar and family members. Month displays colored event titles and multi-day bars. The Journal tab is the family's shared journal: write an entry and add photos from the library or camera.
+The SwiftUI client for the Parsonage family app. The bottom tabs are Week, Calendar, Meals, Groceries, and Journal. Open Family from the account menu on any tab. Sign in with email and password, including authenticator or recovery codes. Plan meals, maintain recipes and shopping lists, shop the whole list in the order of the store you're in, add calendar events, and choose reminders for individual events. Calendar offers Agenda, 3-Day, and Month views. Event details identify the source calendar and family members. Month displays colored event titles and multi-day bars. The Journal tab is the family's shared journal: write an entry and add photos from the library or camera.
 
 To start a journal entry from the Home Screen, long-press the app icon and choose **New Journal Entry**, or add the Parsonage widget. Both open `parsonage://journal/new`.
 

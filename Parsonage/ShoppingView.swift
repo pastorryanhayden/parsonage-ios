@@ -37,10 +37,10 @@ struct ShoppingItem: Decodable, Identifiable, Sendable {
     }
 }
 
-/// One store's run. Checking an item off changes it where it is, so the list
-/// never reloads (or jumps) under someone's thumb in the store.
+/// One store's run: the whole list, in the order you walk that store. Checking
+/// an item off changes it where it is, so the list never reloads (or jumps)
+/// under someone's thumb in the store.
 struct StoreRun: Decodable, Sendable {
-    var either: [ShoppingItem]
     var sections: [Aisle]
     var inCart: [ShoppingItem]
 
@@ -50,16 +50,15 @@ struct StoreRun: Decodable, Sendable {
         var id: Int { section?.id ?? -1 }
     }
 
-    private var everything: [ShoppingItem] { either + sections.flatMap(\.items) + inCart }
+    private var everything: [ShoppingItem] { sections.flatMap(\.items) + inCart }
     var leftCount: Int { everything.filter { !$0.inCart }.count }
     var cartCount: Int { everything.filter(\.inCart).count }
-    var isEmpty: Bool { either.isEmpty && sections.isEmpty && inCart.isEmpty }
+    var isEmpty: Bool { sections.isEmpty && inCart.isEmpty }
 
     func item(_ id: Int) -> ShoppingItem? { everything.first { $0.id == id } }
 
     /// Changes one item wherever it sits, without moving it.
     mutating func update(_ id: Int, _ change: (inout ShoppingItem) -> Void) {
-        for i in either.indices where either[i].id == id { change(&either[i]) }
         for s in sections.indices {
             for i in sections[s].items.indices where sections[s].items[i].id == id { change(&sections[s].items[i]) }
         }
@@ -72,10 +71,7 @@ struct StoreRun: Decodable, Sendable {
         for id in ids {
             guard let index = inCart.firstIndex(where: { $0.id == id }) else { continue }
             let item = inCart[index]
-            if old.either.contains(where: { $0.id == id }) {
-                inCart.remove(at: index)
-                Self.insert(item, into: &either)
-            } else if let aisle = old.sections.first(where: { $0.items.contains { $0.id == id } }),
+            if let aisle = old.sections.first(where: { $0.items.contains { $0.id == id } }),
                       let target = sections.firstIndex(where: { $0.id == aisle.id }) {
                 inCart.remove(at: index)
                 Self.insert(item, into: &sections[target].items)
@@ -116,7 +112,7 @@ struct ShoppingView: View {
                         Text("Pantry check").tag(-1)
                     }
                     if let groceries = lists.first(where: { $0.kind == "groceries" }) {
-                        AddItemRow(family: family, listID: groceries.id, store: selected > 0 ? selected : nil) {
+                        AddItemRow(family: family, listID: groceries.id) {
                             await load(selected, keepingPlace: true)
                         }
                     }
@@ -185,10 +181,7 @@ struct ShoppingView: View {
 
     @ViewBuilder private func runSections(_ run: StoreRun, store: Int) -> some View {
         if run.isEmpty {
-            Text("Nothing to get at this store.").foregroundStyle(.secondary)
-        }
-        if !run.either.isEmpty {
-            Section("Which store?") { rows(run.either, store: store) }
+            Text("Nothing on the list.").foregroundStyle(.secondary)
         }
         ForEach(run.sections) { aisle in
             Section(aisle.section?.name ?? "Unsorted") { rows(aisle.items, store: store) }
@@ -214,13 +207,14 @@ struct ShoppingView: View {
         }
     }
 
-    /// Crosses the item off right where it is, then tells the server.
+    /// Crosses the item off right where it is, then tells the server, which
+    /// notes the store it was bought at so Finish shopping clears only these.
     private func toggle(_ id: Int, store: Int) {
         guard let before = run?.item(id) else { return }
         let status = before.inCart ? "needed" : "in_cart"
         run?.update(id) {
             $0.status = status
-            $0.storeId = store
+            $0.storeId = status == "in_cart" ? store : nil
         }
         if status == "in_cart" { checkedHere.insert(id) }
         Task {
@@ -325,16 +319,13 @@ private struct RecipeLine: View {
 private struct AddItemRow: View {
     let family: FamilyClient
     let listID: Int
-    let store: Int?
     let changed: () async -> Void
     @State private var name = ""
     var body: some View {
         HStack {
             TextField("Add an item", text: $name)
             SaveButton(title: "Add") {
-                var fields = ["name": name]
-                if let store { fields["store_id"] = String(store) }
-                try await family.save("lists/\(listID)/items", "POST", fields)
+                try await family.save("lists/\(listID)/items", "POST", ["name": name])
                 name = ""
                 await changed()
             }
@@ -377,7 +368,7 @@ private struct ListDetails: View {
 
     var body: some View {
         List {
-            AddItemRow(family: family, listID: list.id, store: nil) { await load() }
+            AddItemRow(family: family, listID: list.id) { await load() }
             if let loadError {
                 Text(loadError).foregroundStyle(.secondary)
             }
