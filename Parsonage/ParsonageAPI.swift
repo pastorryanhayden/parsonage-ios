@@ -57,6 +57,48 @@ struct ParsonageAPI {
             request.httpBody = try body ?? JSONEncoder().encode(fields)
         }
 
+        return try await send(request)
+    }
+
+    /// A multipart/form-data request, for photos. Each file goes up under the
+    /// field name given (like "photos[]") as a JPEG.
+    func upload<Response: Decodable>(
+        _ path: String,
+        token: String,
+        household: Int,
+        fields: [String: String],
+        files: [(field: String, data: Data)]
+    ) async throws -> Response {
+        let boundary = "Parsonage-\(UUID().uuidString)"
+        var body = Data()
+        func line(_ text: String) { body.append(Data((text + "\r\n").utf8)) }
+        for (name, value) in fields.sorted(by: { $0.key < $1.key }) {
+            line("--\(boundary)")
+            line("Content-Disposition: form-data; name=\"\(name)\"")
+            line("")
+            line(value)
+        }
+        for (index, file) in files.enumerated() {
+            line("--\(boundary)")
+            line("Content-Disposition: form-data; name=\"\(file.field)\"; filename=\"photo-\(index + 1).jpg\"")
+            line("Content-Type: image/jpeg")
+            line("")
+            body.append(file.data)
+            line("")
+        }
+        line("--\(boundary)--")
+
+        var request = URLRequest(url: URL(string: path, relativeTo: baseURL)!, timeoutInterval: 120)
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue(String(household), forHTTPHeaderField: "X-Household-Id")
+        request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+        request.httpBody = body
+        return try await send(request)
+    }
+
+    private func send<Response: Decodable>(_ request: URLRequest) async throws -> Response {
         let (data, response) = try await session.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
         guard (200..<300).contains(http.statusCode) else {

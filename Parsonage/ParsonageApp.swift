@@ -2,7 +2,9 @@ import SwiftUI
 
 @main
 struct ParsonageApp: App {
+    @UIApplicationDelegateAdaptor(ParsonageAppDelegate.self) private var appDelegate
     @State private var session = AppSession()
+    private let router = AppRouter.shared
 
     var body: some Scene {
         WindowGroup {
@@ -10,13 +12,14 @@ struct ParsonageApp: App {
                 if session.restoring {
                     ProgressView("Opening Parsonage")
                 } else if let account = session.account {
-                    HouseholdHome(account: account, session: session)
+                    HouseholdHome(account: account, session: session, router: router)
                 } else {
                     SignInView(session: session)
                 }
             }
             .tint(.parsonageGreen)
             .task { await session.restore() }
+            .onOpenURL { router.open($0) }
         }
     }
 }
@@ -38,36 +41,54 @@ extension Color {
 struct HouseholdHome: View {
     let account: Account
     let session: AppSession
+    let router: AppRouter
     @State private var choice: Household?
+    @State private var tab = HomeTab.week
+    @State private var composingJournalEntry = false
+
+    enum HomeTab: Hashable { case week, calendar, meals, groceries, journal }
 
     private var households: [Household] { account.memberships.map(\.household) }
 
     var body: some View {
         if let household = choice ?? households.first {
             let family = FamilyClient(session: session, household: household)
-            TabView {
+            TabView(selection: $tab) {
                 NavigationStack {
                     WeekScreen(session: session, household: household)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
                 .tabItem { Label("Week", systemImage: "house") }
+                .tag(HomeTab.week)
                 NavigationStack {
                     MonthScreen(session: session, household: household)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
                 .tabItem { Label("Calendar", systemImage: "calendar") }
+                .tag(HomeTab.calendar)
                 NavigationStack {
                     MealsView(family: family)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
                 .tabItem { Label("Meals", systemImage: "fork.knife") }
+                .tag(HomeTab.meals)
                 NavigationStack {
                     ShoppingView(family: family)
                         .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
                 }
                 .tabItem { Label("Groceries", systemImage: "cart") }
+                .tag(HomeTab.groceries)
+                NavigationStack {
+                    JournalView(family: family, composing: $composingJournalEntry)
+                        .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
+                }
+                .tabItem { Label("Journal", systemImage: "book") }
+                .tag(HomeTab.journal)
             }
             .id(household.id)
+            // From the app icon's quick action or the Home Screen widget.
+            .onAppear(perform: openNewJournalEntryIfAsked)
+            .onChange(of: router.wantsNewJournalEntry) { openNewJournalEntryIfAsked() }
         } else {
             NavigationStack {
                 ContentUnavailableView {
@@ -80,6 +101,13 @@ struct HouseholdHome: View {
                 .toolbar { ToolbarItem(placement: .topBarTrailing) { accountMenu } }
             }
         }
+    }
+
+    private func openNewJournalEntryIfAsked() {
+        guard router.wantsNewJournalEntry else { return }
+        router.wantsNewJournalEntry = false
+        tab = .journal
+        composingJournalEntry = true
     }
 
     private var accountMenu: some View {
