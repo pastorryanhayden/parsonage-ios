@@ -140,3 +140,30 @@ final class GroceryRunTests: XCTestCase {
         XCTAssertEqual(fresh.inCart.map(\.id), [9])                  // checked on an earlier trip
     }
 }
+
+/// Each person has a color, so the calendar shows the title alone and keeps the name for VoiceOver and taps.
+final class EventLabelTests: XCTestCase {
+    private func decode(_ json: String) throws -> FamilyWeek.Event {
+        let decoder = JSONDecoder()
+        decoder.keyDecodingStrategy = .convertFromSnakeCase
+        return try decoder.decode(FamilyWeek.Event.self, from: Data(json.utf8))
+    }
+
+    func testTheCalendarShowsTheTitleWithoutTheName() throws {
+        let event = try decode(#"""
+        {"id": "958:2026-12-16", "title": "Noah: Renflexus", "display_title": "Renflexus", "who": "Noah",
+         "all_day": false, "starts_at": null, "ends_at": null, "calendar": null, "location": null, "notes": null, "colors": ["#2563EB"]}
+        """#)
+        XCTAssertEqual(event.label, "Renflexus")
+        XCTAssertEqual(event.spokenLabel, "Noah: Renflexus")
+    }
+
+    func testOlderServersAndWholeFamilyEventsReadPlainly() throws {
+        let event = try decode(#"""
+        {"id": "1", "title": "Cantata", "all_day": true, "starts_at": null, "ends_at": null,
+         "calendar": null, "location": null, "notes": null, "colors": []}
+        """#)
+        XCTAssertEqual(event.label, "Cantata")
+        XCTAssertEqual(event.spokenLabel, "Cantata")
+    }
+}

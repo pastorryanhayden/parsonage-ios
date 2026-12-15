@@ -71,13 +71,16 @@ struct ThreeDayCalendar: View {
         NavigationLink {
             if let id = event.eventId { EventDetails(family: family, event: event, id: id) }
         } label: {
-            Text(event.title).font(.caption.weight(.semibold))
+            Text(event.label).font(.caption.weight(.semibold))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .padding(.horizontal, 3)
                 .background(event.displayColors[0].opacity(0.24))
                 .overlay(alignment: .leading) { Rectangle().fill(event.displayColors[0]).frame(width: 2) }
                 .clipShape(RoundedRectangle(cornerRadius: 3))
-        }.buttonStyle(.plain)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(event.spokenLabel)
+        .help(event.spokenLabel)
     }
 }
 

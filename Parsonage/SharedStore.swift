@@ -84,7 +84,7 @@ extension TodaySnapshot {
             Day(
                 date: day.date,
                 events: day.events.map {
-                    Event(title: $0.title, allDay: $0.allDay, startsAt: $0.startsAt, endsAt: $0.endsAt,
+                    Event(title: $0.label, allDay: $0.allDay, startsAt: $0.startsAt, endsAt: $0.endsAt,
                           colorHex: $0.colors.first, calendar: $0.calendar)
                 },
                 meals: FamilyWeek.Meal.Slot.allCases.compactMap { slot in
