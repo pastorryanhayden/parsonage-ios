@@ -25,6 +25,8 @@ struct EventDetails: View {
                             }
                         }
                     }
+                } else if let who = event.who, !who.isEmpty {
+                    LabeledContent("For", value: who)
                 } else { LabeledContent("Applies to", value: "Everyone") }
             }
             Loaded(load: { () -> EventNotice in try await family.get("events/\(id)/my-reminder") }) { notice in

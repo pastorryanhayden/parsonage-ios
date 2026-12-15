@@ -50,6 +50,23 @@ struct FamilyWeek: Decodable {
         let location: String?
         let notes: String?
         let colors: [String]
+        /// The title without a leading "Noah: " that names family members; older servers leave it out.
+        var displayTitle: String? = nil
+        /// Who it's for by name ("Darci and Addie"), or nil for the whole family.
+        var who: String? = nil
+
+        /// What the calendar shows: the title, without the person's name in front.
+        /// Each person has a color, so the name is only spoken or shown on tap.
+        var label: String {
+            if let displayTitle, !displayTitle.isEmpty { return displayTitle }
+            return title
+        }
+
+        /// The name and the title together, for VoiceOver and the pointer on a Mac ("Noah: Renflexus").
+        var spokenLabel: String {
+            guard let who, !who.isEmpty else { return label }
+            return "\(who): \(label)"
+        }
 
         /// The day this occurrence starts on; older responses only carry it in the id ("12:2026-12-14").
         var occurrenceDate: String? {

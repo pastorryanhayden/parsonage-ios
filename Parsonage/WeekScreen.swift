@@ -215,7 +215,8 @@ struct EventAgendaRow: View {
                 .frame(width: 4, height: 32)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text(event.title).font(.subheadline.weight(.semibold))
+                Text(event.label).font(.subheadline.weight(.semibold))
+                    .accessibilityLabel(event.spokenLabel)
                 Text([timeLabel, event.calendar, event.location].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
                 if let notes = event.notes, !notes.isEmpty {
@@ -224,6 +225,7 @@ struct EventAgendaRow: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .help(event.spokenLabel)
     }
 
     private var timeLabel: String? {

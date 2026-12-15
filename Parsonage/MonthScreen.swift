@@ -227,7 +227,7 @@ struct MonthWeekRow: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(CalendarDates.label(date, .dateTime.weekday(.wide).month(.wide).day()))
-                    .accessibilityValue(day?.events.map(\.title).joined(separator: ", ") ?? "")
+                    .accessibilityValue(day?.events.map(\.spokenLabel).joined(separator: ", ") ?? "")
                     .accessibilityHint("Shows the full day")
                 }
             }
@@ -253,7 +253,7 @@ private struct MonthEventBar: View {
                     Rectangle().fill(color).frame(width: 2)
                 }
             }
-            Text(event.title)
+            Text(event.label)
                 .font(.system(.caption2, design: .default, weight: .semibold))
                 .foregroundStyle(.primary)
                 .lineLimit(1)
